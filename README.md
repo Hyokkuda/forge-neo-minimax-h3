@@ -473,13 +473,17 @@ Remove personal information, private paths and credentials before sharing logs.
 
 **Forge Neo MiniMax H3** is maintained by [Hyokkuda](https://github.com/Hyokkuda).
 
+Special thanks to **[Haoming02](https://github.com/Haoming02)** for developing and maintaining Forge Neo, providing the foundation that makes this extension possible.
+
 This project is a modified distribution of [eduardoabreu81/minimax-h3-forge-neo v0.15.2](https://github.com/eduardoabreu81/minimax-h3-forge-neo), which provides the original native H3 engine and much of the underlying Forge integration.
 
 This version introduces a dedicated video generation interface, independent model management, a specialized processing runner, multilingual prompt writing, visual reference management, live motion previews, enhanced latent refinement and additional generation and export controls.
 
-Special thanks to the following projects and contributors:
+### Special thanks
 
-- [Forge Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo) — The underlying WebUI.
+- [Haoming02](https://github.com/Haoming02) — Developer and maintainer of [Forge Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo).
+- [lllyasviel](https://github.com/lllyasviel) — Original Stable Diffusion WebUI Forge.
+- [AUTOMATIC1111](https://github.com/AUTOMATIC1111) — Original Stable Diffusion WebUI.
 - [MiniMax](https://github.com/MiniMax-AI/MiniMax-H3) — MiniMax H3 and its official prompting documentation.
 - [eduardoabreu81](https://github.com/eduardoabreu81/minimax-h3-forge-neo) — Original native H3 backend and Forge integration.
 - [DaSiWa](https://github.com/darksidewalker/ComfyUI-DaSiWa-Nodes) — Workflow references and tiled refinement design.
