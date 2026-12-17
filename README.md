@@ -1,81 +1,66 @@
 # Forge Neo MiniMax H3
 
-Generate video with dialogue, ambient sound and music in a dedicated **MiniMax H3** tab inside Forge Neo. Start with a text prompt, animate a picture, connect two frames or bring in reference images, videos and audio.
+I wanted to drop a picture into [Forge Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo), tell the character what to say and get a video back. Preferably without opening another WebUI just to make her say five words. XD
 
-Generation runs locally inside Forge Neo. **No ComfyUI installation, external WebUI or workflow import is required.**
+So, here's **MiniMax H3**! You get a video tab right beside your usual Forge tabs. You can start with text, animate a picture, pick the first and last frames or use a mix of pictures, videos and audio. H3 generates the voices, backround sounds and music locally, too.
+
+**You don't need ComfyUI, a separate server or a workflow to import.**
 
 **v0.1.21 beta** · [Install](#install) · [Choose models](#choose-models) · [First render](#first-render) · [User guide](docs/GUIDE.md) · [Release notes](RELEASE.md)
 
-## 🎬 Video demonstration
+## 🎬 Wanna see how it works?
 
 https://github.com/user-attachments/assets/0955dda2-4707-490b-9cbf-59eeec150c62
 
-> **25-second demonstration** · Generation accelerated · Final result at normal playback speed with generated audio.
+Turn the sound on for the last five seconds. That's Aubera asking, “Are you looking for this?” I used the exact same picture twice so she'd end up back in her original pose. Watch her expression just after she says it. :P
 
-The demonstration uses the same image at both ends of a five-second shot. Watch Aubera's expression change as she speaks before returning to her original pose.
+I sped up the generation part becuase I figured nobody wanted to sit here with me for **9 minutes and 38 seconds**. The whole demo is 25 seconds and the finished clip plays at normal speed.
 
-The render shown took **9 minutes and 38 seconds** on an NVIDIA GeForce RTX 3090 with 24 GB of VRAM while simultaneously recording the demonstration. Under normal conditions, a similar five-second video takes approximately **5-6 minutes** on the same system, including enhanced latent upscaling and 48 FPS interpolation.
-
-Generation times will vary depending on hardware, resolution, duration, selected models and background GPU activity.
+On my **RTX 3090 with 24 GB of VRAM**, a similar five-second clip usualy takes **5–6 minutes**, including enhanced latent upscaling and the 48 FPS copy. I was recording my screen during this one. Your results will depend on your hardware, models, resolution and whatever else is keeping your GPU busy.
 
 📷 [View the full interface screenshot](docs/demo/result.webp)
 
-## ✨ Features
+## ✨ A few things I really wanted in here
 
-- 🎥 **Five generation modes** — T2VA, I2VA, FL2VA, L2VA and REF2VA.
-- 🔊 **Native audio generation** — Generate dialogue, environmental sounds and background music alongside your video.
-- 👁️ **Live motion preview** — Watch an approximate animation develop during sampling.
-- 🧠 **Local Vision Prompt Writer** — Generate editable MiniMax H3 prompts using compatible Qwen vision models.
-- 🌐 **Multilingual dialogue** — Preserve spoken languages or request translations through the optional prompt writer.
-- 📝 **Two prompt editors** — Choose between a traditional all-in-one prompt and separate fields with automatic formatting.
-- 🖼️ **Visual reference management** — Individual numbered slots for reference images, videos and audio.
-- 🎨 **Visual LoRA browser** — Browse thumbnails, combine compatible LoRAs and adjust their strengths.
-- 🔍 **Enhanced latent upscaling** — Optional 2× spatial enlargement with tiled diffusion refinement.
-- ⚡ **Memory optimization** — Memory-saving options, overlapping temporal windows and experimental sparse attention.
-- 📦 **Integrated model downloader** — Download supported models directly from Forge Neo.
-- 💻 **Hardware-aware recommendations** — Discover suggested downloads based on your available hardware.
-- 💾 **Persistent model selections** — Remember your preferred models between sessions.
-- 📊 **Detailed generation progress** — Follow individual generation stages, elapsed time and estimated remaining stage time.
-- 🎞️ **Optional 48 FPS export** — Generate an interpolated copy while preserving the original 24 FPS video.
-- 🛠️ **Integrated tooltips** — Hover over supported controls for explanations and recommended settings.
-- 🔒 **Local generation** — No external generation API or additional WebUI required.
+- **Thumbnails.** I have over a thousand LoRAs. If you think I remember what they all look like by filename... lol. Open **Extra LoRAs** to browse, combine compatible H3 LoRAs and adjust each strength. You can also copy LoRA tags from txt2img or img2img.
+- **Numbered references.** Drop files in one at a time and see wich picture, video or sound goes with each number in your prompt.
+- **A local prompt writer.** Give Qwen a picture and a few directions. You get an editable draft, and you decide if you want to use it.
+- **A preview while you wait.** Watch the motion develop and see what stage you're at, how long it's been running and an estmate for the current stage.
+- **Settings that stick.** Download models, get suggestions for your hardware and save your picks. The video tab shows which checkpoint, writer and upscale setting you've got selected.
+- **Help right where you need it.** Hover over the controls for tips. I had to ask what “Mild edge sharpening” did too. XD
 
 ## Install
 
-### Automatic installation
+Already tried another MiniMax H3 extension? Disable it and restart Forge Neo first. Two copies can try to hook into the same loader.
 
-1. Disable any other MiniMax H3 extension and restart Forge Neo. Two copies can register the same loader hooks.
-2. Open **Extensions → Install from URL**.
-3. Paste the repository address below.
+### Through Forge Neo
+
+1. Open **Extensions → Install from URL**.
+2. Paste this address and click **Install**.
 
 ```text
 https://github.com/Hyokkuda/forge-neo-minimax-h3.git
 ```
 
-4. Click **Install**.
-5. Completely restart Forge Neo.
-6. Open the **MiniMax H3** tab and click **H3 settings**.
+3. Fully restart Forge Neo, open **MiniMax H3** and click **H3 settings**.
 
-### Manual installation
+### Doing it manually?
 
-1. Download the repository using **Code → Download ZIP**.
-2. Extract the archive into Forge Neo's `extensions` directory.
-3. Rename the extracted folder to `forge-neo-minimax-h3` if necessary.
-4. Verify that the following file exists.
+Grab the ZIP from **Code → Download ZIP**. Extract it into Forge Neo's `extensions` folder and rename the extracted folder to `forge-neo-minimax-h3` if needed.
+
+Check that you haven't accidently ended up with a folder inside another folder. You should be able to find this file.
 
 ```text
 Forge-Neo/extensions/forge-neo-minimax-h3/scripts/h3neo_tab.py
 ```
 
-5. Completely restart Forge Neo.
+Restart Forge Neo and you're good to go.
 
 ### Updating
 
-When updating manually, preserve your existing `models.local.json` file and `writer-context/` folder.
+Keep your `models.local.json` file and `writer-context/` folder when updating manually. Restart Forge Neo and press **Ctrl + F5** in your browser to refresh the interface.
 
-After installing an update, restart Forge Neo and hard-refresh your browser using **Ctrl + F5**.
-
-## 🖥️ Tested configuration
+## 🖥️ What I'm running
 
 | Component | Configuration |
 | --- | --- |
@@ -90,21 +75,17 @@ After installing an update, restart Forge Neo and hard-refresh your browser usin
 | VAE attention | xFormers |
 | Comfy-Kitchen | 0.2.43 |
 
-This is a tested configuration. Minimum hardware requirements have yet to be established.
+I haven't figured out the minimum specs yet. If you're running this on a different card, I'd love to hear how it went. Please include the resolution and clip length, since those make a pretty big difference. Attention settings, models and upscaling also affect speed and memory use.
 
-Generation speed and memory consumption depend on the selected models, resolution, video duration, attention implementation and upscaling settings.
-
-See [compatibility and troubleshooting](docs/GUIDE.md#troubleshooting) before downloading large models.
+[Check compatibility and troubleshooting before downloading the big files](docs/GUIDE.md#troubleshooting)
 
 ## Choose models
 
-Open **Settings → MiniMax H3**, or click the **⚙ H3 settings** button directly from the MiniMax H3 tab.
+Click **⚙ H3 settings** on the video tab or go to **Settings → MiniMax H3**. You can leave your regular image checkpoint selected at the top of Forge.
 
-Expand **Download models** to see hardware recommendations and installation destinations. You can also select compatible models you already have installed.
+Open **Download models** to see what's recomended for your hardware and where each file will go. Feeling brave? **Show all downloads** lets you see the other options too. Already have the files? Skip the downloads and select them directly.
 
-Your regular image checkpoint at the top of Forge Neo can remain selected.
-
-### Supported generation modes
+### Which mode do I want?
 
 | Mode | Description | Required input | Checkpoint |
 | --- | --- | --- | --- |
@@ -114,9 +95,9 @@ Your regular image checkpoint at the top of Forge Neo can remain selected.
 | **L2VA** | Last Frame to Video and Audio | Closing image | FL2VA |
 | **REF2VA** | Reference to Video and Audio | Reference images, videos or audio | REF2VA |
 
-REF2VA supports up to nine images, three videos and three audio files, with a maximum of twelve combined references.
+For **REF2VA**, you can use up to **9 images, 3 videos and 3 audio files**, with **12 files total**. For example, 8 pictures, 2 videos and 2 sounds will fit. Start at slot 1 for each type and fill the slots in order.
 
-### Model locations
+### Where do the files go?
 
 | Model | Recommended directory | Required |
 | --- | --- | --- |
@@ -130,49 +111,41 @@ REF2VA supports up to nine images, three videos and three audio files, with a ma
 | Vision prompt writer | `models/MiniMax-H3/writer/` | Optional |
 | Tiny H3 preview decoder | `models/VAE-taesd/` | Optional |
 
-These paths are relative to your configured Forge Neo model directory.
+These paths use your Forge model location. You don't have to copy my folder names. I actualy have some of mine in `MINIMAX H3` and others in `MMH3`. Spaces, hyphens and capitalization are fine. `MM H3`, `MiniMaxH3`, `MiniMax H3` and `MiniMax-H3` all work.
 
-Existing subfolders such as `MMH3`, `MM H3`, `MiniMaxH3`, `MiniMax H3` and `MiniMax-H3` are supported. Compatible filenames can also be detected outside these subfolders.
-
-Enable **Show all Forge models** if your models use unconventional names.
+A recognizable H3 filename can work outside those subfolders too. If you renamed everything and a file is missing, try **Show all Forge models**. The **Folder** button takes you to the selected model's location.
 
 > [!IMPORTANT]
-> The H3 text encoder and the optional Vision Prompt Writer serve different purposes. A vision language model cannot replace the required H3 text encoder.
+> You'll see Qwen mentioned twice. The **H3 text encoder** is required for generation. The **Vision Prompt Writer** is optional and helps you write prompts. You can skip the writer entirely.
 >
-> Both the video and audio VAEs are required, even when exporting a silent video.
+> You'll need **both VAEs**, even for a silent video.
 
-### Saving your configuration
+### Save yourself a few clicks next time
 
 1. Click **Refresh model lists**.
-2. Select your preferred models.
-3. Configure your latent upscaling preferences.
-4. Click **Check model files**.
-5. Click **Remember models**.
+2. Pick your models and set the two latent upscaling options how you like them.
+3. Click **Check model files**, then **Remember models**.
 
-Your selections will be restored automatically when the interface loads.
-
-The model summary above the video controls displays the selected checkpoint, vision writer and latent upscaling configuration.
+H3 reloads those choices when the interface opens. Check the little summary above the video controls before starting a render.
 
 [Manual model downloads and detailed installation instructions](docs/GUIDE.md#model-files)
 
 ## First render
 
-1. Select **I2VA** and drop an image into the opening frame.
-2. Set **Target seconds** to **5**.
-3. Set **Short edge** to **512**.
-4. Select **All in one** or **Separate fields**.
-5. Enter a prompt describing the desired animation.
-6. Open **Sampling and output** and configure the sampler.
-7. Leave upscaling and optional export effects disabled for your first test.
-8. Click **Generate video**.
+Let's make sure everything works before asking your GPU for a ten-second masterpiece. :P
 
-### Example prompt
+1. Pick **I2VA** and drop a picture into **Opening frame**.
+2. Set **Target seconds** to **5** and **Short edge** to **512**.
+3. Pick **All in one** to type everything in one box. Prefer seperate boxes for the action, sound and music? Choose **Separate fields** and H3 fills in the headings for you.
+4. Describe what should move. If you've got a picture of paper lanterns, try the prompt below.
+5. Open **Sampling and output** and check the settings in the table. Leave upscaling and export effects off for the first run.
+6. Click **Generate video**.
 
 ```text
 [Shot 1] The camera stays still. A gentle breeze lifts the edges of the paper lanterns. The nearest lantern sways gently before settling back into place. A bicycle bell rings once in the distance.
 ```
 
-### Recommended starting settings
+### Settings I'd start with
 
 | Setting | Recommended value |
 | --- | --- |
@@ -191,69 +164,53 @@ The model summary above the video controls displays the selected checkpoint, vis
 | Latent upscaling | Disabled for initial testing |
 | H.264 CRF | 10 |
 
-These are starting points. Experiment with different settings to find what works best for your hardware and intended result.
-
 > [!TIP]
-> The **Target seconds** slider controls the actual video duration. Mentioning a duration in your prompt does not change the slider automatically.
+> Double-check **Target seconds**. I wrote “five seconds” in my prompt, left the slider at ten and had to hit **Interrupt**. Whoops. XD
 >
-> MiniMax H3 uses a specific frame grid. A five-second request produces 124 frames at 24 FPS, approximately 5.17 seconds.
+> H3 works in groups of frames. With the slider at 5 you'll get 124 frames at 24 FPS, or about 5.17 seconds.
 
-The **Generate video** button becomes **Interrupt** while rendering.
-
-Completed videos and their JSON generation settings are saved to Forge Neo's configured video output directory. The render status displays the actual file location.
+**Generate video** turns into **Interrupt** while it's working. When you're done, check **Render status** for the exact path. Forge saves the MP4 and a JSON file with your generation settings in its video output folder.
 
 ## 🧠 Vision Prompt Writer
 
-The optional Vision Prompt Writer allows you to describe your desired video in natural language and have a compatible local vision model prepare a structured MiniMax H3 prompt.
-
-You can provide instructions about:
-
-- Character appearance and identity.
-- Facial expressions and body movements.
-- Camera movement and composition.
-- Environmental effects and lighting.
-- Spoken dialogue and delivery.
-- Sound effects and background music.
-- Opening and closing frame transitions.
-
-The generated draft remains editable before it replaces your video prompt.
-
-### Spoken language
-
-The writer attempts to preserve the original language of quoted dialogue.
-
-For example:
+On days when I'm too lazy to write the whole prompt, I put somthing like this in **Direction**.
 
 ```text
 The woman looks directly at the viewer and says, "Are you looking for this?"
 ```
 
+You can add how she looks, how she delivers the line, what moves in the background, where the camera goes and how the shot ends. Mention any sound effects or music you want.
+
+Click **Write draft**. Read the draft, edit anything that sounds wierd, then click **Use draft as video prompt** when you're happy with it.
+
+### What if I want her to speak another language?
+
+Leave **Spoken language** blank to let the writer follow each quote. You can write your directions in English and still have someone speak French.
+
 ```text
 The man opens the door, pauses and says, "Je veux une baguette."
 ```
 
-You can also request a translation directly.
+Want the writer to translate the line? Just ask.
 
 ```text
 Make her say "I love you so much" in Spanish.
 ```
 
-The optional **Spoken language** field provides an additional language override.
-
-For multilingual conversations, leave this field empty and specify the intended language for each speaker.
+You can also set **Spoken language** to override the language for all spoken lines. For a conversation in multiple languages, leave it blank and specify who says what.
 
 > [!NOTE]
-> Language detection, translation and dialogue generation depend on the selected models. Review the generated draft before rendering.
+> Check the dialogue before rendering, especialy short lines. The writer can get the language or translation wrong, and H3 can still pronounce things differently.
 >
-> The writer currently analyzes still images and written directions. Describe the intended use of video and audio references manually.
+> The writer sees still images and your written directions. If you're using a video or audio reference, tell it how you want that file used.
 
-[Vision Prompt Writer documentation](docs/GUIDE.md#optional-local-writer)
+[More about the Vision Prompt Writer](docs/GUIDE.md#optional-local-writer)
 
 ## 👁️ Live motion preview
 
-Enable **Live motion preview** before generating a video to see an approximate animated preview during sampling.
+Want to know if the character is moving yet? Turn on **Live motion preview** before you click **Generate video**. You'll get a little silent loop that updates between sampling passes.
 
-Additional options are available under **Settings → MiniMax H3**.
+You can tweak these under **Settings → MiniMax H3**.
 
 | Option | Description |
 | --- | --- |
@@ -265,19 +222,15 @@ Additional options are available under **Settings → MiniMax H3**.
 | Preview resolution | Controls the displayed preview size |
 | WebP quality | Controls preview compression and quality |
 
-The preview updates between sampling passes. The most recent prediction remains visible during subsequent refinement and decoding stages.
+If the preview looks fuzzy, don't panic. It's a quick aproximation. The last preview stays on screen while H3 refines and decodes the video, so it can sit there for a while even when everything's working.
 
-Preview quality does not determine final video quality.
+There's also an optional local preview file if you want to hook it up to another app or, say, a Discord bot someday. 👀
 
-An optional local preview file is also available for external applications and future bot integrations.
-
-[Live motion preview documentation](docs/GUIDE.md#live-motion-preview)
+[Live motion preview settings](docs/GUIDE.md#live-motion-preview)
 
 ## 🔍 Enhanced latent upscaling
 
-MiniMax H3 supports optional learned 2× latent upscaling with additional tiled diffusion refinement.
-
-The selected latent upscaler doubles both spatial dimensions before final video decoding.
+This is the part I'd try next if your first video came out a little soft. Pick the H3 2× latent upscaler to double the width and height before H3 decodes the video.
 
 | Base resolution | 2× latent resolution |
 | --- | --- |
@@ -286,36 +239,29 @@ The selected latent upscaler doubles both spatial dimensions before final video 
 | 640 × 960 | 1280 × 1920 |
 | 1152 × 768 | 2304 × 1536 |
 
-### Available options
+**Enhanced Latent Upscale** adds another pass that works on smaller, overlapping sections of the video to bring out fine details. You'll see **Refining tiles** in the progress bar when it kicks in. It's experimental and takes extra time and memory.
 
-- **Enhanced Latent Upscale** — Performs an additional tiled refinement pass to recover fine details.
-- **Lower VRAM for latent 2×** — Processes overlapping temporal windows during enlargement to reduce peak memory usage.
-- **Memory saver** — Reduces peak sampling memory requirements.
-- **Sparse attention** — Experimental optimization that can improve generation speed at the cost of potential differences in fine detail.
+A few other options worth knowing about if you're getting close to your VRAM limit...
+
+- **Lower VRAM for latent 2×** enlarges the clip in overlapping chunks of time.
+- **Memory saver** reduces peak memory use during sampling.
+- **Sparse attention** can speed things up, though fine details may change. It's experimental. Try the same seed with it on and off to see if you notice a diffrence.
 
 > [!IMPORTANT]
-> Set the regular Forge frame upscaler to **None** when using the dedicated H3 latent upscaler.
->
-> Enhanced refinement increases generation time and memory requirements. It remains experimental.
+> Set **Forge frame upscaler** to **None** when using the H3 latent upscaler. Pick one upscaler at a time.
 
-[Detailed upscaling and memory recommendations](docs/GUIDE.md#detail-and-motion)
+[More on upscaling and memory use](docs/GUIDE.md#detail-and-motion)
 
-## 🎞️ Optional export enhancements
+## 🎞️ What do the export options do?
 
-The following options create a separate processed video while preserving the original 24 FPS MP4.
+Both save a second MP4. You get to keep the original 24 FPS video either way.
 
-| Option | Description |
-| --- | --- |
-| **Smoother motion · 48 FPS** | Uses FFmpeg motion interpolation to estimate intermediate frames. |
-| **Mild edge sharpening** | Increases local contrast around outlines and fine details. |
-
-Motion interpolation can introduce ghosting or distortion around fast-moving objects, hands and speaking mouths. Sharpening can exaggerate grain or create visible halos.
-
-Both options are entirely optional.
+- **Smoother motion · 48 FPS** uses FFmpeg to estimate the frames in between. Look closely at hands and lips when someone talks. If they look smeared, compare the same moment in the original.
+- **Mild edge sharpening** adds contrast along outlines. It can help with slighty soft edges, but it can also make grain more obvious or leave a bright line around things.
 
 ## Recreate the demo setup
 
-The following settings were used for the Aubera demonstration shown at the beginning of this page.
+I used the same picture of Aubera in both slots. The idea was to let her deliver the line, give you a little smile and settle back into the pose she started in.
 
 | Control | Setting |
 | --- | --- |
@@ -341,53 +287,46 @@ The following settings were used for the Aubera demonstration shown at the begin
 | 48 FPS export | Enabled |
 | Mild edge sharpening | Disabled |
 | H.264 CRF | 10 |
-| Generation time | 9 min 38 s |
+| Typical time on my setup | 5–6 min |
+| Time while recording | 9 min 38 s |
 
 <details>
-<summary><b>📷 Follow the setup in five screenshots</b></summary>
+<summary><b>📷 Show me where you clicked</b></summary>
 
-### 1. Add the opening and closing frames
+### 1. Drop in the pictures
 
-Select FL2VA and upload the desired reference images. For this example, the same image is used at both ends to encourage a seamless loop.
-
-The initial view shows ten seconds. Set the duration slider to five seconds before drafting.
+Choose **FL2VA** and add the opening and closing frames. See that slider sitting at 10? Change it to 5 before you write the draft. 😅
 
 ![Opening and closing frames](docs/demo/frames.webp)
 
-### 2. Configure sampling and output
+### 2. Check the sampler
 
-Select the preferred sampler, sampling steps, video shift, audio shift and memory optimization options.
-
-Leave the Forge frame upscaler set to None when using H3 latent 2×.
+Here's where I set the steps, Turbo strength, video and audio shifts, and memory options. **Forge frame upscaler** stays at **None** because I'm using latent 2×.
 
 ![Sampling and output controls](docs/demo/sampling.webp)
 
-### 3. Give the Vision Prompt Writer instructions
+### 3. Tell Qwen what should happen
 
-Describe the character, movement, expression, camera behavior and desired sound.
-
-Quote the exact spoken dialogue and choose a spoken language if necessary.
+I gave it the character details, the expression I wanted and the exact line in quotes. I also picked English for this one.
 
 ![Direction and language controls](docs/demo/direction.webp)
 
-### 4. Review the generated draft
+### 4. Read the draft
 
-Verify the generated description, spoken dialogue and soundscape before selecting **Use draft as video prompt**.
+I always check that the line made it into the draft before clicking **Use draft as video prompt**. Waiting six minutes just to find out she forgot to say anything is a bit embarassing. XD
 
 ![English line and editable draft](docs/demo/draft.webp)
 
-### 5. Start the generation
+### 5. Hit Generate video
 
-Enable the desired preview and export options.
-
-The completed progress bar in this screenshot belongs to the prompt-writing process. Click **Generate video** to begin rendering.
+That green bar at 100%? The writer finished its job. We still have to click **Generate video** to make the actual video.
 
 ![Ready to render with motion preview and 48 FPS copy selected](docs/demo/ready.webp)
 
 </details>
 
 <details>
-<summary><b>🎬 View the completed render</b></summary>
+<summary><b>🎬 Here's how it turned out</b></summary>
 
 ![Completed FL2VA render](docs/demo/result.webp)
 
@@ -395,44 +334,33 @@ The completed progress bar in this screenshot belongs to the prompt-writing proc
 
 ## 🛠️ Troubleshooting
 
-### My models are missing from the dropdowns
+### Where did my models go?
 
-Click **Refresh model lists** and enable **Show all Forge models**. Verify that your files are located in the correct model directories.
+Try **Refresh model lists**, then **Show all Forge models**. Check the folders above if they're still missing.
 
-### My models are no longer selected after restarting
+### Everything went blank after a restart
 
-Click **Restore saved models** before saving your configuration again. Check that your `models.local.json` file is still present.
+Click **Restore saved models** before you save anything else. Check that `models.local.json` is still in the extension folder.
 
-### The generated video looks soft or smeared
+### Why does it get blurry when she talks?
 
-Verify that the dedicated latent upscaler is selected and Enhanced Latent Upscale is enabled. Look for the **Refining tiles** stage during generation.
+Compare the original 24 FPS clip with the 48 FPS copy first. If only the copy looks off, leave interpolation off next time. If both are soft, check that you've selected the H3 latent upscaler, enabled **Enhanced Latent Upscale** and seen **Refining tiles** during the render.
 
-Compare the original 24 FPS video against the optional 48 FPS copy to identify interpolation artifacts.
+### I'm out of VRAM
 
-### I am running out of VRAM
+Try a shorter clip at a smaller short edge. Turn on **Memory saver** and close anything else using the GPU. Try a run without upscaling or refinement. When you bring upscaling back, enable **Lower VRAM for latent 2×**.
 
-- Reduce the target duration.
-- Reduce the short-edge resolution.
-- Enable Memory saver.
-- Enable Lower VRAM for latent 2×.
-- Temporarily disable latent upscaling and refinement.
-- Close other GPU-intensive applications.
+### Qwen isn't showing up
 
-### The Vision Prompt Writer cannot find my model
+Put the complete Transformers model in its own folder under `models/MiniMax-H3/writer/`. Open that folder and look for `config.json`, the processor, tokenizer and weights. A standalone GGUF file won't work with this writer.
 
-Ensure that the complete Transformers model folder is installed under `models/MiniMax-H3/writer/` and contains its own `config.json`, processor, tokenizer and model weights.
+### Is it stuck?
 
-A standalone GGUF file is not supported by the current writer implementation.
+Click **Refresh progress**. Loading models and decoding a video can take a while. If you hit **Interrupt**, give Forge a chance to finish the current operation. It can't always stop immediatly.
 
-### Generation appears to be stuck
+### A model failed validation
 
-Some model-loading, sampling, refinement and decoding operations can take considerable time.
-
-Use **Refresh progress** to check the current stage. Interruption is handled at safe processing points, so an active GPU operation may need to finish before generation stops.
-
-### A model fails validation
-
-Use **Check model files** to inspect the selected SafeTensors files. Compare the file size and SHA256 checksum with the original download source.
+Click **Check model files** and see which file failed. Compare its size and SHA256 checksum with the original download before replacing anything.
 
 [Complete troubleshooting guide](docs/GUIDE.md#troubleshooting)
 
@@ -447,37 +375,26 @@ Use **Check model files** to inspect the selected SafeTensors files. Compare the
 - [Release notes](RELEASE.md)
 - [Credits and implementation details](docs/CREDITS.md)
 
-## 🐛 Reporting issues
+## 🐛 Found a bug?
 
-This extension is currently in beta. Feedback, compatibility reports and reproducible bug reports are welcome.
+It's still a beta. If something breaks, please [open an issue](https://github.com/Hyokkuda/forge-neo-minimax-h3/issues) and tell me what you clicked just before it happend. If you can get it to happen twice, even better!
 
-When opening an issue, please include:
+A few things that help me reproduce it...
 
-- Forge Neo version.
-- MiniMax H3 extension version.
-- Operating system.
-- Graphics card and available VRAM.
-- System memory.
-- Python and PyTorch versions.
-- Selected generation mode.
-- Selected models and quantization formats.
-- Resolution, duration and sampling settings.
-- The generation stage where the problem occurred.
-- Relevant console output.
+- Your Forge Neo and extension versions, operating system, Python and PyTorch versions.
+- Your graphics card, VRAM and system RAM.
+- The mode, models, quantization, resolution, duration and sampling settings you used.
+- Where it stopped and the relevant console output, including the traceback if there is one.
 
-Remove personal information, private paths and credentials before sharing logs.
+Please remove private paths, personal info and credentials before posting.
 
-[Report an issue](https://github.com/Hyokkuda/forge-neo-minimax-h3/issues)
+## 🤝 How this came about
 
-## 🤝 Project history and acknowledgments
+I'm [Hyokkuda](https://github.com/Hyokkuda), and I maintain this version. A huge thank you to **[Haoming02](https://github.com/Haoming02)** for developing and maintaining [Forge Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo). It's where I spend most of my time generating images, so naturally I wanted to make my videos here too. :P
 
-**Forge Neo MiniMax H3** is maintained by [Hyokkuda](https://github.com/Hyokkuda).
+This project is a modified distribution of [eduardoabreu81/minimax-h3-forge-neo v0.15.2](https://github.com/eduardoabreu81/minimax-h3-forge-neo). Eduardo's project provides the native H3 engine and much of the underlying Forge integration.
 
-Special thanks to **[Haoming02](https://github.com/Haoming02)** for developing and maintaining Forge Neo, providing the foundation that makes this extension possible.
-
-This project is a modified distribution of [eduardoabreu81/minimax-h3-forge-neo v0.15.2](https://github.com/eduardoabreu81/minimax-h3-forge-neo), which provides the original native H3 engine and much of the underlying Forge integration.
-
-This version introduces a dedicated video generation interface, independent model management, a specialized processing runner, multilingual prompt writing, visual reference management, live motion previews, enhanced latent refinement and additional generation and export controls.
+I wanted a dedicated video tab with its own model choices and processing runner. Then came the prompt writer, visual reference slots, previews, tiled refinement and export controls. Somewhere along the way, “I just want to animate a picture” got a little out of hand. lol
 
 ### Special thanks
 
