@@ -14,7 +14,9 @@ https://github.com/user-attachments/assets/0955dda2-4707-490b-9cbf-59eeec150c62
 
 The demonstration uses the same image at both ends of a five-second shot. Watch Aubera's expression change as she speaks before returning to her original pose.
 
-The render shown took **9 minutes and 38 seconds** on an NVIDIA GeForce RTX 3090 with 24 GB of VRAM, including enhanced latent upscaling and 48 FPS interpolation. Your generation times will vary depending on your hardware and settings.
+The render shown took **9 minutes and 38 seconds** on an NVIDIA GeForce RTX 3090 with 24 GB of VRAM while simultaneously recording the demonstration. Under normal conditions, a similar five-second video takes approximately **5-6 minutes** on the same system, including enhanced latent upscaling and 48 FPS interpolation.
+
+Generation times will vary depending on hardware, resolution, duration, selected models and background GPU activity.
 
 📷 [View the full interface screenshot](docs/demo/result.webp)
 
