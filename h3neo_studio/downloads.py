@@ -13,8 +13,9 @@ LABELS=['Checkpoint · FL2VA INT8','Checkpoint · REF2VA INT8','Text encoder · 
 FILES={label:(i,*catalog.LINKS[i][len(catalog.HF):].split('/blob/main/')) for i,label in enumerate(LABELS)}
 FILES['Text encoder · INT4 ConvRot (Abiray)']=(2,'Abiray/MiniMax-H3-GGUF','text_encoders/qwen3vl_32b_minimax_h3_int4_convrot.safetensors')
 FILES['Latent upscaler · 3D BF16']=(8,'LBH-123-AI/Minimax_h3_latent_Upscaler','minimax_h3_latent_upscaler_3d_conv_v1/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors')
-for size in ('2B','4B'):
-    FILES[f'Vision writer · Qwen3-VL {size} Instruct']=(7,f'Qwen/Qwen3-VL-{size}-Instruct',None)
+from .preferences import WRITERS,BUDGET
+for name,repo,need in WRITERS:
+    FILES['Vision writer · '+name]=(7,repo,None)
 
 def destination(label):
     idx,repo,file=FILES[label]
@@ -24,7 +25,8 @@ def describe(label):
     if label not in FILES:
         return 'Choose a model to see its destination.'
     _,repo,file=FILES[label]
-    return f'{repo} → {destination(label)}'
+    note=f'\nEstimated VRAM budget {BUDGET[label]} GiB · full FP16 · Requires compatible Transformers. Community names reflect publisher claims.' if label in BUDGET else ''
+    return f'{repo} → {destination(label)}'+note
 
 def manifest(repo,file):
     from huggingface_hub import HfApi

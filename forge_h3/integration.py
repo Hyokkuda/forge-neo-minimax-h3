@@ -686,6 +686,7 @@ def before_sampling(p, noise):
     shape = engine.prepare(request.frames, width, height, int(p.seeds[0]))
     engine.generation.studio_mark = getattr(p, "studio_mark", None)
     engine.generation.studio_calls = 0
+    engine.generation.studio_motion = getattr(p, 'studio_motion', None)
     engine.generation.studio_enhance = getattr(p,'studio_enhance',False)
     if engine.generation.studio_enhance:
         engine.generation.studio_endpoints=p.studio_endpoints

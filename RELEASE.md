@@ -1,21 +1,23 @@
-# Forge Neo MiniMax H3 v0.1.13-beta
+# Forge Neo MiniMax H3 v0.1.21-beta
 
-Generate video and audio directly from Forge Neo's MiniMax H3 tab. Choose T2VA, I2VA, FL2VA, L2VA or REF2VA, then select the H3 models separately from your image checkpoint.
+**December 16, 2026** · [Installation](README.md#install) · [Demo](docs/demo/forge-neo-h3.mp4) · [User guide](docs/GUIDE.md)
 
-## Highlights
+## Changes since v0.1.13
 
-- Enhance 2× latent upscaling with tiled diffusion refinement and overlapping time windows while keeping the generated audio.
-- Download models inside the tab, filter checkpoints and LoRAs, and save model choices.
-- Write a single prompt or edit separate fields, with six sections for REF2VA.
-- Draft prompts locally with an optional Qwen3-VL writer. Review quoted dialogue and requested translations before rendering.
-- Track progress and stage estimates. Generate video switches to Interrupt while the render is running.
+- Open **H3 settings** from the video tab. Filter checkpoints and LoRAs, browse thumbnails, open model folders and download recommended models.
+- Add extra LoRAs per video or copy compatible tags from a Forge image prompt. Keep the Turbo LoRA in settings.
+- Place REF2VA inputs in individual numbered slots. Each file type begins at slot 1.
+- Review the selected checkpoint, writer and latent refinement setting above the video controls.
+- Watch a silent motion preview during sampling. Choose Fast RGB or a compatible Tiny H3 decoder in settings.
+- Save and restore model selections and the two latent options. Saved profiles are reapplied after the interface loads.
+- Interrupting before the first sampling step can leave Forge with an empty sampler result. v0.1.21 recognizes that cancellation and keeps unrelated failures visible.
 
-## Tested configuration
+## Upgrading
 
-An FL2VA test with the 0.1.9 rendering pipeline on an RTX 3090 with 24 GB VRAM used a 640 × 960 base, 124 frames, a pruned INT8 ConvRot checkpoint, INT4 ConvRot encoder and 8-step Turbo LoRA. All eight refinement tiles completed at 1280 × 1920. Performance and memory needs vary by model, resolution and duration.
+Keep `models.local.json` and `writer-context/` private. Restart Forge Neo and hard-refresh your browser. If upgrading from v0.1.19 or earlier, check the two latent options and click **Remember models** once. Back up the profile before downgrading.
 
-## Install or update
+## Verification
 
-Close Forge and extract the attached extension ZIP into the extensions folder. Disable the upstream extension first to avoid conflicting loader hooks. Keep models.local.json if updating. Restart Forge, open MiniMax H3, refresh the model lists and check the selected files. See the README for model links and folders.
+Run `python -m unittest discover -s tests` in the extension folder. The recorded FL2VA demo illustrates one Windows setup. Other GPUs and modes need broader testing. When reporting a problem, include the Forge and extension versions, GPU, mode, dimensions, duration, stage and relevant console lines. Remove private paths and credentials.
 
-Model weights are separate. NVFP4 AWQ is disabled. The optional 48 FPS export uses FFmpeg motion interpolation. For bug reports, include the failing stage, Forge version, GPU, mode and dimensions. Remove private paths and prompts from logs before sharing.
+[Project history and upstream credits](docs/CREDITS.md) · [License](LICENSE)

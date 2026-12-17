@@ -6,16 +6,16 @@ from . import core,dialogue
 def draft(mode,seconds,direction,model,inputs,spoken_language=""):
     from modules import paths_internal
     if not model or model==core.OFF:
-        raise ValueError('Select a local Qwen3-VL Instruct folder under H3 models. Place each complete Qwen3-VL Instruct model in its own folder under models/MiniMax-H3/writer/ and refresh.')
-    root=(Path(paths_internal.models_path)/'MiniMax-H3'/'writer').resolve()
-    folder=(root/model).resolve()
-    if folder.parent!=root or not (folder/'config.json').is_file():
-        raise ValueError('Choose a complete local Transformers model folder.')
+        raise ValueError('Select a local Qwen vision folder under H3 models. Place each complete Qwen vision model in its own folder under models/MiniMax-H3/writer/ and refresh.')
+    from .catalog import writers
+    folder=writers(Path(paths_internal.models_path)).get(model)
+    if folder is None:
+        raise ValueError('Select an installed writer folder after refreshing model lists.')
     files=core.media(mode,inputs)
     import torch
-    from transformers import AutoProcessor, Qwen3VLForConditionalGeneration
+    from transformers import AutoProcessor
     from backend import memory_management
-    from .editor import instructions
+    from .preferences import read as instructions
     system=instructions(mode)
     content=[]
     for kind,slot,path in files:
@@ -30,14 +30,15 @@ def draft(mode,seconds,direction,model,inputs,spoken_language=""):
     messages=[dict(role='system',content=[dict(type='text',text=system)]),dict(role='user',content=content)]
     processor=AutoProcessor.from_pretrained(str(folder),local_files_only=True,trust_remote_code=False)
     device=memory_management.get_torch_device()
+    loader=writer_loader(folder,device)
     memory_management.unload_all_models()
     net=None
     try:
-        net=Qwen3VLForConditionalGeneration.from_pretrained(str(folder),local_files_only=True,
-                use_safetensors=True,torch_dtype=torch.float16,attn_implementation='sdpa').eval().to(device)
+        net=loader.from_pretrained(str(folder),local_files_only=True,
+                trust_remote_code=False,use_safetensors=True,torch_dtype=torch.float16,attn_implementation='sdpa').eval().to(device)
         def generate(chat,limit):
             batch=processor.apply_chat_template(chat,tokenize=True,add_generation_prompt=True,
-                return_dict=True,return_tensors='pt').to(device)
+                return_dict=True,return_tensors='pt',enable_thinking=False).to(device)
             with torch.inference_mode():
                 out=net.generate(**batch,do_sample=False,max_new_tokens=limit)
             return processor.batch_decode(out[:,batch['input_ids'].shape[-1]:],skip_special_tokens=True)[0].strip()
@@ -65,3 +66,29 @@ def draft(mode,seconds,direction,model,inputs,spoken_language=""):
     finally:
         del net
         memory_management.soft_empty_cache()
+
+
+def writer_loader(folder,device):
+    import json
+    import transformers
+    config=json.loads((folder/'config.json').read_text(encoding='utf8'))
+    kind=config.get('model_type','')
+    if not kind.startswith('qwen') or not config.get('vision_config') or config.get('quantization_config'):
+        raise ValueError('Choose an unquantized Qwen vision Transformers snapshot with vision_config.')
+    if device.type=='cuda':
+        import torch
+        size=sum(p.stat().st_size for p in folder.glob('*.safetensors'))
+        if size>torch.cuda.get_device_properties(device).total_memory:
+            raise ValueError('Writer weights alone exceed GPU capacity. Select a smaller writer. GGUF and CPU offload are unavailable.')
+    if kind=='qwen3_vl':
+        return transformers.Qwen3VLForConditionalGeneration
+    for name in ('AutoModelForMultimodalLM','AutoModelForImageTextToText'):
+        loader=getattr(transformers,name,None)
+        if loader is not None:
+            try:
+                cfg=transformers.AutoConfig.from_pretrained(str(folder),local_files_only=True,trust_remote_code=False)
+                if type(cfg) in loader._model_mapping:
+                    return loader
+            except (ValueError,KeyError):
+                break
+    raise ValueError(f'Installed Transformers {transformers.__version__} lacks a native vision loader for {kind}. Try Qwen3-VL Instruct.')

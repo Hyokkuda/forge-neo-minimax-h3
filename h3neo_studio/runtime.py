@@ -36,8 +36,8 @@ def inventory(refresh=False, saved=None, show_all=False):
     checkpoints=list(sd_models.checkpoints_list)
     modules={str(k):str(v) for k,v in main_entry.module_list.items()}
     root=Path(paths_internal.models_path)
-    writers=root/'MiniMax-H3'/'writer'
-    folders=[x.parent for x in writers.glob('*/config.json') if not x.parent.name.startswith('.')]
+    from .catalog import writers
+    folders=writers(root)
     networks=None
     try:
         import networks
@@ -47,7 +47,7 @@ def inventory(refresh=False, saved=None, show_all=False):
     except (ImportError,AttributeError):
         loras=[x.stem for x in (root/'Lora').rglob('*.safetensors')]
     from . import latent
-    lists=[checkpoints,checkpoints,*[list(modules)]*3,loras,loras,[x.name for x in folders],list(latent.catalog())]
+    lists=[checkpoints,checkpoints,*[list(modules)]*3,loras,loras,list(folders),list(latent.catalog())]
     if saved is not None and not show_all:
         from .catalog import filtered
         paths={(i,k):v for i in (2,3,4) for k,v in modules.items()}
@@ -129,7 +129,7 @@ def runner(audio,shift,videos,audios,upscale):
     return H3Runner()
 
 
-def render(mode,prompt,aspect,short,seconds,seed,steps,vs,aus,strength,sampler,audio,auto,up,scale,sparse,inputs,models,chunked=False,crf=10,reserve=True,smooth=False,sharpen=False,enhance=False):
+def render(mode,prompt,aspect,short,seconds,seed,steps,vs,aus,strength,sampler,audio,auto,up,scale,sparse,inputs,models,chunked=False,crf=10,reserve=True,smooth=False,sharpen=False,enhance=False,adapters="",preview_ticket=None):
     from modules import processing,shared,paths_internal
     from modules_forge import main_entry
     from forge_h3 import upscale,contracts
@@ -149,6 +149,12 @@ def render(mode,prompt,aspect,short,seconds,seed,steps,vs,aus,strength,sampler,a
         raise ValueError('Choose one upscaler. Set Forge frame upscaler to None for latent 2×.')
     factor=2 if latent_path else 1
     info,paths,lora=resolve(mode,models)
+    detail='2× + tiled refinement' if enhance else ('2× only' if latent_path else 'off')
+    print(f'[MiniMax H3] {mode} | seed {seed} | latent {detail} | lower VRAM {chunked} | 48 FPS copy {smooth}')
+    from .visual import tags
+    extra_tags=tags(adapters,lora,text)
+    if extra_tags:
+        text+=" "+extra_tags
     if lora and lora!=core.OFF:
         text+=f' <lora:{lora}:{strength:g}>'
     first,gallery,videos,audios=core.prepare(mode,inputs)
@@ -182,8 +188,14 @@ def render(mode,prompt,aspect,short,seconds,seed,steps,vs,aus,strength,sampler,a
             p.script_args=(0,)
             from h3neo_studio.watch import monitor
             p.studio_reserve=bool(reserve)
+            if preview_ticket:
+                try:
+                    from .preview import Motion
+                    p.studio_motion=Motion(preview_ticket,shared.opts,folder,paths_internal.models_path)
+                except Exception as exc:
+                    print('[H3 preview] unavailable:',exc)
             with monitor() as p.studio_mark:
-                p.studio_mark(f'0.1.13 | extra sampling reserve {3 if reserve else 0} GiB')
+                p.studio_mark(f'0.1.21 | extra sampling reserve {3 if reserve else 0} GiB')
                 result=processing.process_images(p)
             path=getattr(result,'video_path',None)
             if not path or not Path(path).is_file():
@@ -195,11 +207,13 @@ def render(mode,prompt,aspect,short,seconds,seed,steps,vs,aus,strength,sampler,a
                         copy=output.finish(path,n,smooth,sharpen,crf,
                             find_ffmpeg(getattr(shared.opts,'h3_ffmpeg_path','')),
                             lambda: shared.state.interrupted,mark)
-                    return copy,f"{mode} · {48 if smooth else 24} FPS · seed {seed}\n{copy}\nOriginal: {path}"
+                    return copy,f"{mode} · {48 if smooth else 24} FPS copy · latent {detail} · seed {seed}\n{copy}\nOriginal 24 FPS (compare for motion artifacts): {path}" 
                 except Exception as exc:
                     return str(path),f"Original saved: {path}\nOptional export failed: {exc}"
-            return str(path),f'{mode} · {Path(paths[0]).name} · {width*factor} × {height*factor} · {core.timing(seconds)} · seed {seed}\n{path}'
+            return str(path),f'{mode} · {Path(paths[0]).name} · {width*factor} × {height*factor} · {core.timing(seconds)} · latent {detail} · seed {seed}\n{path}'
         finally:
+            if getattr(p,'studio_motion',None):
+                p.studio_motion.close()
             patches.end_sampling()
             contracts.set_pending_error(None)
             engine=getattr(p,'sd_model',None)
@@ -208,7 +222,29 @@ def render(mode,prompt,aspect,short,seconds,seed,steps,vs,aus,strength,sampler,a
             p.close()
 
 
-def job(fn,*args,ticket=None):
+def _expected_stop(exc,ticket,state):
+    """Forge can iterate a missing sampler result after a stop before step one."""
+    if not ticket:
+        return False
+    with _render_lock:
+        requested=ticket in _cancelled
+    if not requested and getattr(state,'interrupted',False) is not True:
+        return False
+    if isinstance(exc,InterruptedError) or type(exc).__name__ in ('InterruptedException','InterruptProcessingException'):
+        return True
+    if not isinstance(exc,TypeError) or str(exc)!="'NoneType' object is not iterable":
+        return False
+    tb=exc.__traceback__
+    if tb is None:
+        return False
+    while tb.tb_next:
+        tb=tb.tb_next
+    frame=tb.tb_frame
+    return (frame.f_code.co_name=='process_images_inner'
+            and frame.f_locals.get('samples_ddim',False) is None)
+
+
+def job(fn,*args,ticket=None,live_preview=False):
     from modules import shared
     from modules.call_queue import queue_lock
     from modules_forge import main_thread
@@ -218,24 +254,30 @@ def job(fn,*args,ticket=None):
         from .meter import meter
         ACTIVE.set()
         success=False
+        cancelled=False
         try:
+            meter.start(args[6] if fn is render else 0)
             if ticket:
                 with _render_lock:
                     if ticket in _cancelled:
+                        cancelled=True
                         return None,'Video generation cancelled before starting.'
                     _current=ticket
-            meter.start(args[6] if fn is render else 0)
-            result=fn(*args)
+            result=fn(*args,preview_ticket=ticket) if live_preview and fn is render else fn(*args)
             success=bool(result[0])
             return result
         except Exception as exc:
+            if _expected_stop(exc,ticket,shared.state):
+                cancelled=True
+                print('[MiniMax H3] Video generation cancelled.')
+                return None,'Video generation cancelled. You can start another render.'
             traceback.print_exc()
             return None,str(exc) or type(exc).__name__
         finally:
             if ticket:
                 with _render_lock:
                     _current=None
-            meter.finish(success)
+            meter.finish(success,cancelled)
             ACTIVE.clear()
             shared.state.end()
             gc.collect()

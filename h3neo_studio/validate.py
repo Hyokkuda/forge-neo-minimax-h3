@@ -65,7 +65,8 @@ if __name__ == '__main__':
     root = Path(__file__).resolve().parents[3]/'models'
     files = [Path(x) for x in sys.argv[1:]]
     if not files:
-        files = [p for folder in ('text_encoder','VAE') for p in (root/folder/'MMH3').rglob('*.safetensors')]
+        from catalog import family
+        files = [p for folder in ('text_encoder','VAE') for p in (root/folder).rglob('*.safetensors') if family(p.relative_to(root/folder))]
     if not files:
         sys.exit('No MMH3 files found. Drag files onto Check-H3.cmd or use the H3 tab.')
     try:

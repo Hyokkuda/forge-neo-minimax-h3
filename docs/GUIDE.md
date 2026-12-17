@@ -1,0 +1,106 @@
+# MiniMax H3 user guide
+
+[Back to the quick start](../README.md) · [Model files](#model-files) · [Writing and references](#writing-and-references) · [Live motion preview](#live-motion-preview) · [Detail and motion](#detail-and-motion) · [Troubleshooting](#troubleshooting)
+
+## Model files
+
+Open **H3 settings → Download models**. Check the destination under the selected model before downloading. Hardware recommendations use Forge's GPU and system RAM. **Show all downloads** includes larger and experimental choices. Model size, video length and resolution all affect memory use.
+
+After a download, click **Refresh model lists**. Choose the checkpoint family before applying a checkpoint thumbnail. Select the text encoder and both VAEs, then **Check model files** and **Remember models**. The following links are alternatives for manual installation.
+
+| Part | File | Folder |
+| :--- | :--- | :--- |
+| H3 checkpoint | [minimax_h3_fl2va_pruned_int8_convrot](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/e5eb578a89295337b8ff433a035929ce0279e0b6/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors) | `models/Stable-diffusion` |
+| Text encoder | [qwen3vl_32b_minimax_h3_int8_convrot](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/e5eb578a89295337b8ff433a035929ce0279e0b6/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors) | `models/text_encoder` |
+| Video VAE | [minimax_h3_video_vae_fp16](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/e5eb578a89295337b8ff433a035929ce0279e0b6/vae/minimax_h3_video_vae_fp16.safetensors) | `models/VAE` |
+| Audio VAE | [minimax_h3_audio_vae_fp32](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/e5eb578a89295337b8ff433a035929ce0279e0b6/vae/minimax_h3_audio_vae_fp32.safetensors) | `models/VAE` |
+| Turbo LoRA (optional) | [minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/e5eb578a89295337b8ff433a035929ce0279e0b6/loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors) | `models/Lora` |
+| Ref2VA checkpoint (reference pictures, videos, sounds) | [minimax_h3_ref2va_pruned_int8_convrot](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors) | `models/Stable-diffusion` |
+| INT4 ConvRot encoder | [Abiray H3 encoder](https://huggingface.co/Abiray/MiniMax-H3-GGUF/blob/main/text_encoders/qwen3vl_32b_minimax_h3_int4_convrot.safetensors) | `models/text_encoder` |
+| 2× latent upscaler | [H3 3D Conv v1 BF16](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler/tree/main/minimax_h3_latent_upscaler_3d_conv_v1) | `models/latent_upscale_models` |
+| Optional vision writer | [Qwen3-VL-4B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct/tree/main) | `models/MiniMax-H3/writer/YourModelName` |
+
+Use a compatible H3 encoder such as INT4 or INT8 ConvRot. NVFP4 AWQ encoders are excluded. Keep REF2VA in the reference checkpoint filename so the loader can identify it. Download only the checkpoint families you use.
+
+## Saved models
+
+In **Settings → MiniMax H3**, use **Remember models** to save and verify all nine selections in `models.local.json`. Keep this private file when updating. Forge's **Apply settings** handles general settings separately.
+
+H3 reapplies the saved selections when the panel loads. To discard unsaved edits, click **Restore saved models**. If a saved name is missing, check its folder, click **Refresh model lists**, then restore again before saving.
+
+**📂 Folder** follows the selected model, including files in custom directories registered with Forge. The path hint updates when you change the selection. With no selection the extension prefers an existing populated H3 directory or matching loose files before an empty folder. New downloads use automatic folder detection for the category. Check the destination before starting a download.
+
+Names such as `MMH3`, `MM H3`, `MiniMaxH3`, `MiniMax H3` and `MiniMax-H3` work regardless of capitalization. A model with an H3 filename can sit directly in its normal Forge model directory. For unrelated names use **Show all Forge models**. The extension never moves existing files.
+
+The downloader stages files under a hidden partial folder, verifies published file hashes and installs the result. Stop waits for the current network operation. Choose the same model again to resume if the source revision has not changed and the server supports ranges. Manual installs and existing Forge paths remain supported. The writer downloads include Transformers weights, tokenizer, processor and configuration. Use a separate subfolder per writer under `models/MiniMax-H3/writer/`. Start with Qwen3-VL Instruct. Arbitrary LLM architectures and GGUF are unsupported.
+
+## Writing and references
+
+**All in one** keeps the original single box. Disable automatic formatting to submit a custom prompt verbatim. **Separate fields** builds H3 headings at render time. Describe the scene, action and dialogue, then fill in ambient sound and background music. Blank ambience uses a generic scene-matching instruction. For silence enter N/A in both audio fields. REF2VA adds subject definitions, summary and retention analysis. Use the automatic preview in Prompt details to inspect the assembled text. Custom formatting can be normalized when switching to fields.
+
+The local writer follows a condensed interpretation of the [MiniMax base guide](https://github.com/MiniMax-AI/MiniMax-H3/blob/main/skills/h3-prompt-writing/references/base-en.txt) and [reference guide](https://github.com/MiniMax-AI/MiniMax-H3/blob/main/skills/h3-prompt-writing/references/ref-en.txt). Review generated dialogue, shot times and reference labels before applying a draft. The writer cannot see video frames or hear audio. Describe their intended role in Direction.
+
+### Spoken dialogue
+
+In the optional writer, name the speaker and quote the exact words. Leave Spoken language blank to keep each spoken quote in its original language. For example, `He opens the door and says "Je veux une baguette."` keeps the French line. `Make her say "I love you so much" in Spanish` requests a local translation. The optional override applies to **all** spoken lines. For a mixed-language conversation leave it blank.
+
+The writer uses speech cues, script and vocabulary hints, and local model inference for ambiguous quotes. These can make mistakes, especially with short phrases or quoted signs. The draft status lists detected speech. Check the speaker, translation, delivery and language tags before applying the draft. Automatic repairs may add a missed single line at the end of the scene. Complex mismatches can require another draft. The video model can still mispronounce or change the words. Manual prompts are left under your control. Keep generated audio enabled.
+
+### Optional local writer
+
+Place a complete Qwen3-VL-2B-Instruct or 4B-Instruct Transformers snapshot with its processor, tokenizer, configuration and safetensors under models/MiniMax-H3/writer/YourModelName. Refresh and select it in H3 settings. This feature uses Forge's installed Transformers package and requires a native loader for the chosen vision architecture. It reads still images and direction only. It uses greedy decoding and unloads the writer after drafting. Review the result before replacing the main prompt. GGUF and mmproj files from a standalone chat setup are unsupported. Manual prompts work independently.
+
+**Vision writer → Instructions and new models** lets you edit the system prompt for each mode. Save before switching. To revert, restore the default draft and save. Keep the local `writer-context` folder and `models.local.json` when updating. Folder buttons open directories on the Forge machine. The location hints use its configured model root.
+
+The manual Hugging Face check searches recent vision listings. Results are unverified and may miss models with different tags. Community “uncensored” labels are publisher descriptions. Experimental Qwen families require compatible installed Transformers, processor files and unquantized SafeTensors. No remote model code or automatic package upgrades. Avoid upgrading Forge dependencies just to try a writer.
+
+### Extra LoRAs and references
+
+**Extra LoRAs** lets you search 12 cards at a time. Put a matching PNG, JPG or WebP beside the weights, such as `Example.preview.png` for `Example.safetensors`. Select **Search** to load previews. Alternatively click cards in Forge’s txt2img or img2img LoRA browser, then copy the tags from that positive prompt using the corresponding button in H3. Only simple `<lora:name:weight>` tags transfer. Edit strengths in place or remove a line. Use only H3-compatible weights and keep Turbo separate. The copy buttons leave the original prompt intact.
+
+**REF2VA** has independent previews for nine pictures, three videos and three audio clips. Use up to 12 files combined. Fill each type consecutively starting at 1. Clear and replace a slot to change its contents. The writer reads the pictures only.
+
+## Live motion preview
+
+Enable **▶ Live motion preview** before Generate video. A silent, approximate loop appears after the first completed model pass. It spans the clip and updates between passes. It holds the last prediction while refinement and export run, then clears. The result player shows the finished MP4. Early color, motion, identity and fine details can change.
+
+Under **Settings → MiniMax H3**, choose the decoder, update interval, maximum frames, playback FPS, longest side and WebP quality. Use **Apply settings**. Start with Fast RGB, every pass, 12 frames at 6 FPS and 320 px. Use 1 frame for a middle still. Playback speed does not affect the render. A busy worker skips updates. Copying sampled slices from the GPU and decoding on CPU can cost time.
+
+Fast RGB projects H3 latents directly to colors. Tiny H3 runs an optional 24-channel H3 preview decoder on CPU with a reduced internal resolution. Place a compatible taeh3 SafeTensors file under `models/VAE-taesd/` (subfolders supported), restart and select it. Auto prefers `taeh3.safetensors`. Files below 256 MiB in that directory and vae_approx are listed. Incompatible weights fall back to RGB. No extra model is required for Fast RGB. This feature leaves Forge's global previews alone.
+
+**Local bot integration** is disabled by default. Enable the latest.webp option and live preview for a trusted single-user Forge instance. Watch `h3-preview/latest.webp` under the configured Forge video output directory for atomic replacements. Read the entire file and close it promptly. Each replacement contains one self-contained WebP animation or still. The file is shared across jobs and removed on normal completion or interruption. After a crash a stale file may remain, so use only new writes during your job. No Discord connection, token, public route or automatic upload is included.
+
+Inspired by [KJNodes Model Preview Override](https://github.com/kijai/ComfyUI-KJNodes/blob/main/nodes/preview_override_node.py). This Forge implementation uses the extension's H3 latent color projection and tiny decoders. No ComfyUI installation is needed.
+
+## Progress
+
+The live display polls while the tab is visible. Refresh progress also works manually. Percentages and ETA cover the current stage, using completed blocks, tiles or export frames. Unequal temporal windows may skew estimates. Loading and decoding show elapsed time only. Restart Forge and hard-refresh the browser after updating the JavaScript.
+
+
+## Detail and motion
+
+For a quick test, use a five-second clip with a 384–512 px short edge. Start with Res Multistep and the fixed Simple scheduler. Match Turbo to the checkpoint family. Try 8 steps for FL2VA Turbo, 4 for REF2VA Turbo or 20 without a speed LoRA. Compare one change at a time using the same seed, input frames and prompt.
+
+| Goal | Controls |
+| --- | --- |
+| Enlarge before decoding | Select the H3 3D latent upscaler. Set **Forge frame upscaler** to **None**. A 768 px short edge becomes 1536 px. |
+| Recover fine detail | Enable **Enhanced Latent Upscale**. Look for **Refining tiles** after enlargement. The additional diffusion pass takes more time. |
+| Reduce memory use | Enable **Memory saver** for sampling. **Lower VRAM for latent 2×** splits enlargement into overlapping time windows. Motion near a boundary can change. |
+| Compare motion | Enable **Smoother motion** for a 48 FPS copy. FFmpeg estimates intermediate frames on the CPU. Check lips and hands against the original 24 FPS clip. |
+| Emphasize outlines | **Mild edge sharpening** adds local contrast in a separate copy. It can make grain or halos more visible. |
+
+**Remember models** also saves the two latent checkboxes. If upgrading from v0.1.19 or earlier, check both choices and save once. Back up your profile before downgrading.
+
+## Troubleshooting
+
+- **The tab is missing.** Restart Forge fully after disabling duplicate extensions. The native hooks check Forge internals and require comfy-kitchen 0.2.37 or newer. Check the startup console and backend diagnostics.
+- **The model list looks empty.** Enable **Show all Forge models**, refresh, then click **Restore saved models** before saving anything. Folder buttons open the selected location on the Forge computer.
+- **The writer is unavailable.** Select a complete Transformers folder containing `config.json`. The writer is optional. Manual video prompts work without it.
+- **Sampling runs out of memory.** Shorten the clip, reduce the short edge and turn off upscaling before testing again. Avoid changing Forge's global checkpoint during generation.
+- **Export fails.** Check FFmpeg availability. If it is missing from PATH, the installer attempts to install imageio-ffmpeg 0.6.0 when that package is also absent.
+- **A job appears stuck.** Use **Refresh progress**. **Interrupt** waits for a safe stopping point. Wait for **Generate video** to return before starting another job.
+
+### Model diagnostics
+
+Check model files and Generate validate SafeTensors offsets, lengths and CPU safe_open on the selected checkpoint, encoder and VAEs. The console lists every result. Run Check-H3.cmd from the installed extension for a read-only scan of H3 filenames and folders under text_encoder and VAE, or drop specific SafeTensors files onto it. This uses the standard Windows Forge venv. No files are changed. Size and header validation cannot detect all same-size corruption. Compare SHA256 with the exact source revision for that.
+

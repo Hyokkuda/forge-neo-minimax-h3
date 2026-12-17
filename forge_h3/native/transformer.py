@@ -240,6 +240,9 @@ class MiniMaxH3Model(nn.Module):
                 # the batch item (prompt / negative prompt) keeps its own sparse-attention statistics
                 v, a = self.forward_streams([video, audio], timestep[i:i + 1], context[i:i + 1],
                                             {**options, "minimax_h3_item": i}, minimax_payload=payload)
+                motion = getattr(generation, 'studio_motion', None)
+                if motion is not None and i == 0:
+                    motion.capture(video, v, timestep, generation.studio_calls)
                 outputs.append(shapes.pack(v, a))
         return torch.cat(outputs)
 

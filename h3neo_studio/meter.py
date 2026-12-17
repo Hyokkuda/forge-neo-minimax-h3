@@ -56,10 +56,15 @@ class Meter:
             self.stage=stage
             self.fraction=None if fraction is None else min(1,max(0,fraction))
 
-    def finish(self,success):
+    def finish(self,success,cancelled=False):
         with self.lock:
             self.active=False
             self.end=time.monotonic()
+            if cancelled:
+                self.stage='Cancelled'
+                self.fraction=None
+                self.message='Ready for another render.'
+                return
             self.stage='Completed' if success else 'Stopped'
             self.fraction=1 if success else 0
             self.message='See the result below.' if success else 'Check the status below.'
