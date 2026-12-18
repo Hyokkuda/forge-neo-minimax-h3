@@ -22,11 +22,12 @@ On my **RTX 3090 with 24 GB of VRAM**, a similar five-second clip usualy takes *
 
 ## ✨ A few things I really wanted in here
 
+- **Which model do I even download?** The extension checks your GPU, VRAM and system RAM locally, then suggests a setup and narrows down the download list. No need to rack your brain over which version of Qwen to try first. :P
 - **Thumbnails.** I have over a thousand LoRAs. If you think I remember what they all look like by filename... lol. Open **Extra LoRAs** to browse, combine compatible H3 LoRAs and adjust each strength. You can also copy LoRA tags from txt2img or img2img.
 - **Numbered references.** Drop files in one at a time and see wich picture, video or sound goes with each number in your prompt.
 - **A local prompt writer.** Give Qwen a picture and a few directions. You get an editable draft, and you decide if you want to use it.
 - **A preview while you wait.** Watch the motion develop and see what stage you're at, how long it's been running and an estmate for the current stage.
-- **Settings that stick.** Download models, get suggestions for your hardware and save your picks. The video tab shows which checkpoint, writer and upscale setting you've got selected.
+- **Settings that stick.** Pick your models once and click **Remember models**. The video tab shows which checkpoint, writer and upscale setting you've got selected.
 - **Help right where you need it.** Hover over the controls for tips. I had to ask what “Mild edge sharpening” did too. XD
 
 ## Install
@@ -83,7 +84,24 @@ I haven't figured out the minimum specs yet. If you're running this on a differe
 
 Click **⚙ H3 settings** on the video tab or go to **Settings → MiniMax H3**. You can leave your regular image checkpoint selected at the top of Forge.
 
-Open **Download models** to see what's recomended for your hardware and where each file will go. Feeling brave? **Show all downloads** lets you see the other options too. Already have the files? Skip the downloads and select them directly.
+### Let the extension do the guessing
+
+Check **Local hardware and suggested starting point** near the top of the page. On my 24 GB RTX 3090 with 64 GB of RAM, it suggests an INT8 checkpoint, the INT4 ConvRot text encoder and a 512 px short edge with **Memory saver** on. If I want help writing prompts, it suggests Qwen3-VL 4B Instruct.
+
+The suggestions use your **total** memory. If you've got a game running in the background, good luck with that. :P Use **↻ Rescan hardware** to refresh the suggestions after a hardware change. Feeling brave? Tick **Show all downloads** to see larger and experimental models too. XD
+
+### Download models right inside Forge
+
+Already have the files? Skip straight to the dropdowns below **Download models**. Otherwise, here's how to grab them from Hugging Face without leaving Forge.
+
+1. Expand **Download models** and pick a file under **Model to download**. That empty box in the screenshot is normal. You get to choose what to download.
+2. Check **Source and destination** to see where the file comes from and where it'll land on your PC. Some files are over **20 GB** each, so you might wanna check your free space first. lol
+3. Click **Download**. Existing files stay untouched. Use **Check download** to refresh the status or **Stop** to cancel the download.
+4. Once it's done, click **↻ Refresh model lists** and select the file below. Click **📁 Folder** beside it to open its location.
+
+[![MiniMax H3 settings with Download models expanded above the installed model dropdowns and Folder buttons](docs/demo/download-models.webp)](docs/demo/download-models.webp)
+
+*Click the screenshot to zoom in. Those E: drive paths are mine. Yours will depend on where you keep your Forge models.*
 
 ### Which mode do I want?
 
@@ -113,7 +131,7 @@ For **REF2VA**, you can use up to **9 images, 3 videos and 3 audio files**, with
 
 These paths use your Forge model location. You don't have to copy my folder names. I actualy have some of mine in `MINIMAX H3` and others in `MMH3`. Spaces, hyphens and capitalization are fine. `MM H3`, `MiniMaxH3`, `MiniMax H3` and `MiniMax-H3` all work.
 
-A recognizable H3 filename can work outside those subfolders too. If you renamed everything and a file is missing, try **Show all Forge models**. The **Folder** button takes you to the selected model's location.
+A recognizable H3 filename can work outside those subfolders too. If you renamed everything and a file is missing, try **Show all Forge models**.
 
 > [!IMPORTANT]
 > You'll see Qwen mentioned twice. The **H3 text encoder** is required for generation. The **Vision Prompt Writer** is optional and helps you write prompts. You can skip the writer entirely.
