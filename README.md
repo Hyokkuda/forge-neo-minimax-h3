@@ -10,10 +10,10 @@ So, here's **MiniMax H3**! You get a video tab right beside your usual Forge tab
 
 ## 🎬 Wanna see how it works?
 
-| Video | Mode | What to watch for | Clip length |
+| Video | Generation mode | Duration | Audio |
 | --- | --- | --- | --- |
-| [Aubera](#aubera--fl2va) | **FL2VA** · First and last frames | I used the same picture twice. See if you can spot where the loop starts over. :P | 25 sec demo with a 5 sec render |
-| [Flirty Chi-Chi](#flirty-chi-chi--ref2va) | **REF2VA** · Reference media | Watch Chi-Chi’s expressions with the sound on! | 17.7 sec |
+| [Aubera](#aubera--fl2va) | **FL2VA** · First and Last Frame to Video and Audio | 5 seconds (25-second demonstration) | ✅ |
+| [Flirty Chi-Chi](#flirty-chi-chi--ref2va) | **REF2VA** · Reference to Video and Audio | 17.7 seconds | ✅ |
 
 ### Aubera · FL2VA
 
@@ -27,10 +27,19 @@ On my **RTX 3090 with 24 GB of VRAM**, a similar five-second clip usualy takes *
 
 📷 [View the full interface screenshot](docs/demo/result.webp)
 
+---
+
 ### Flirty Chi-Chi · REF2VA
 
-This time I went with **REF2VA**. You can give H3 pictures, video clips or audio to guide the scene. And yeah, I had a little fun with this one. XD
 https://github.com/user-attachments/assets/8acb4a21-811c-44cd-a4aa-6ccbe0eb0b64
+
+This time I went with **REF2VA**. You can give MiniMax H3 reference pictures, video clips and even audio files to help guide the generation.
+
+And yeah, I might have had a little too much fun with this one. XD
+
+🔊 Make sure you have your sound on!
+
+---
 
 ## ✨ A few things I really wanted in here
 
