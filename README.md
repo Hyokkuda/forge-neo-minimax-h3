@@ -10,6 +10,13 @@ So, here's **MiniMax H3**! You get a video tab right beside your usual Forge tab
 
 ## 🎬 Wanna see how it works?
 
+| Video | Mode | What to watch for | Clip length |
+| --- | --- | --- | --- |
+| [Aubera](#aubera--fl2va) | **FL2VA** · First and last frames | I used the same picture twice. See if you can spot where the loop starts over. :P | 25 sec demo with a 5 sec render |
+| [Flirty Chi-Chi](#flirty-chi-chi--ref2va) | **REF2VA** · Reference media | Watch Chi-Chi’s expressions with the sound on! | 17.7 sec |
+
+### Aubera · FL2VA
+
 https://github.com/user-attachments/assets/0955dda2-4707-490b-9cbf-59eeec150c62
 
 Turn the sound on for the last five seconds. That's Aubera asking, “Are you looking for this?” I used the exact same picture twice so she'd end up back in her original pose. Watch her expression just after she says it. :P
@@ -19,6 +26,13 @@ I sped up the generation part becuase I figured nobody wanted to sit here with m
 On my **RTX 3090 with 24 GB of VRAM**, a similar five-second clip usualy takes **5–6 minutes**, including enhanced latent upscaling and the 48 FPS copy. I was recording my screen during this one. Your results will depend on your hardware, models, resolution and whatever else is keeping your GPU busy.
 
 📷 [View the full interface screenshot](docs/demo/result.webp)
+
+### Flirty Chi-Chi · REF2VA
+
+This time I went with **REF2VA**. You can give H3 pictures, video clips or audio to guide the scene. And yeah, I had a little fun with this one. XD
+
+<!-- Drag Flirty-Chichi-GitHub.mp4 onto the blank line below in GitHub's README editor. -->
+
 
 ## ✨ A few things I really wanted in here
 
@@ -277,7 +291,7 @@ Both save a second MP4. You get to keep the original 24 FPS video either way.
 - **Smoother motion · 48 FPS** uses FFmpeg to estimate the frames in between. Look closely at hands and lips when someone talks. If they look smeared, compare the same moment in the original.
 - **Mild edge sharpening** adds contrast along outlines. It can help with slighty soft edges, but it can also make grain more obvious or leave a bright line around things.
 
-## Recreate the demo setup
+## Recreate Aubera’s FL2VA setup
 
 I used the same picture of Aubera in both slots. The idea was to let her deliver the line, give you a little smile and settle back into the pose she started in.
 
