@@ -1,3 +1,7 @@
+
+
+https://github.com/user-attachments/assets/8acb4a21-811c-44cd-a4aa-6ccbe0eb0b64
+
 # Forge Neo MiniMax H3
 
 I wanted to drop a picture into [Forge Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo), tell the character what to say and get a video back. Preferably without opening another WebUI just to make her say five words. XD
@@ -30,9 +34,6 @@ On my **RTX 3090 with 24 GB of VRAM**, a similar five-second clip usualy takes *
 ### Flirty Chi-Chi · REF2VA
 
 This time I went with **REF2VA**. You can give H3 pictures, video clips or audio to guide the scene. And yeah, I had a little fun with this one. XD
-
-<!-- Drag Flirty-Chichi-GitHub.mp4 onto the blank line below in GitHub's README editor. -->
-
 
 ## ✨ A few things I really wanted in here
 
