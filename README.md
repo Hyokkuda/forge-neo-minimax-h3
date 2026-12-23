@@ -1,10 +1,10 @@
 # Forge Neo MiniMax H3
 
-I wanted to drop a picture into [Forge Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo), tell the character what to say and get a video back. Preferably without opening another WebUI just to make her say five words. XD
+I wanted to drop a picture into [Forge Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo), tell the character what to say, and get a video back. Preferably without opening another WebUI to make her say five words. XD
 
-So, here's **MiniMax H3**! You get a video tab right beside your usual Forge tabs. You can start with text, animate a picture, pick the first and last frames or use a mix of pictures, videos and audio. H3 generates the voices, backround sounds and music locally, too.
+So, here’s **MiniMax H3**! You get a video tab right beside your usual Forge tabs. You can start with text, animate a picture, pick the first and last frames, or mix pictures, videos, and audio. H3 also generates voices, background sounds, and music locally.
 
-**You don't need ComfyUI, a separate server or a workflow to import.**
+**You don’t need ComfyUI for MiniMax H3 anymore!**
 
 **v0.1.26 beta** · [Install](#install) · [Choose models](#choose-models) · [First render](#first-render) · [User guide](docs/GUIDE.md) · [Release notes](RELEASE.md)
 
@@ -20,11 +20,11 @@ So, here's **MiniMax H3**! You get a video tab right beside your usual Forge tab
 
 https://github.com/user-attachments/assets/0955dda2-4707-490b-9cbf-59eeec150c62
 
-Turn the sound on for the last five seconds. That's Aubera asking, “Are you looking for this?” I used the exact same picture twice so she'd end up back in her original pose. Watch her expression just after she says it. :P
+Turn the sound on for the last five seconds. That’s Aubera asking, “Are you looking for this?” I used the same picture twice so she’d end up back in her original pose. Watch her expression just after she says it. :P
 
-I sped up the generation part becuase I figured nobody wanted to sit here with me for **9 minutes and 38 seconds**. The whole demo is 25 seconds and the finished clip plays at normal speed.
+I sped up the generation part because I figured nobody wanted to sit here with me for **9 minutes and 38 seconds**. The whole demo is 25 seconds, and the finished clip plays at normal speed.
 
-On my **RTX 3090 with 24 GB of VRAM**, a similar five-second clip usualy takes **5–6 minutes**, including enhanced latent upscaling and the 48 FPS copy. I was recording my screen during this one. Your results will depend on your hardware, models, resolution and whatever else is keeping your GPU busy.
+On my **RTX 3090 with 24 GB of VRAM**, a similar five-second clip usually takes **5–6 minutes**, including enhanced latent upscaling and the 48 FPS copy. I was recording my screen during this one. Your results will depend on your hardware, models, resolution, and whatever else is keeping your GPU busy.
 
 📷 [View the full interface screenshot](docs/demo/result.webp)
 
@@ -32,15 +32,15 @@ On my **RTX 3090 with 24 GB of VRAM**, a similar five-second clip usualy takes *
 
 https://github.com/user-attachments/assets/8acb4a21-811c-44cd-a4aa-6ccbe0eb0b64
 
-This time I went with **REF2VA**. You can give H3 pictures, video clips or audio to guide the scene. And yeah, I had a little fun with this one. XD
+This time I went with **REF2VA**. You can give H3 pictures, video clips, or audio to guide the scene. And yeah, I had a little fun with this one. XD
 
 ### Breeze TTS 2
 
-🎙️ [Watch the voice cloning demo with sound](https://raw.githubusercontent.com/Hyokkuda/forge-neo-minimax-h3/main/docs/demo/breeze-tts.mp4)
+https://github.com/user-attachments/assets/66aa0e63-bb0f-4dd2-9e87-08b5eb0d72bc
 
 Ever get the voice just right and then realize you want to change the line? Yeah, me too. XD
 
-Open **REF2VA → Audio → Breeze TTS 2** and upload a clean recording of one speaker you have permission to use. **Exact words in the sample** is required. For best accuracy, type every word you hear. If the speaker laughs halfway through, put your cursor right there and pick `(laugh)` from **Sound examples**.
+Open **REF2VA → Audio → Breeze TTS 2** and upload a clean recording of one speaker you have permission to use. The **Exact words in the sample** field is required. For best accuracy, type every word you hear. If the speaker laughs halfway through, put your cursor right there and pick `(laugh)` from **Sound examples**.
 
 In **New dialogue**, type what you want the voice to say this time. The sound buttons work in both boxes. Check the name beside **Sound examples** to see where the next cue will land.
 
@@ -48,13 +48,13 @@ Click **Generate voice**, listen, then **Save as WAV** or send it straight to **
 
 ## ✨ A few things I really wanted in here
 
-- **Which model do I even download?** The extension checks your GPU, VRAM and system RAM locally, then suggests a setup and narrows down the download list. No need to rack your brain over which version of Qwen to try first. :P
-- **Thumbnails.** I have over a thousand LoRAs. If you think I remember what they all look like by filename... lol. Open **Extra LoRAs** to browse, combine compatible H3 LoRAs and adjust each strength. You can also copy LoRA tags from txt2img or img2img.
-- **Numbered references.** Drop files in one at a time and see wich picture, video or sound goes with each number in your prompt.
-- **[Breeze TTS 2](docs/BREEZE.md) · experimental.** Got a recording of your own voice? Grab a voice model under **Settings → MiniMax H3 → Breeze TTS 2**, then head to **REF2VA → Audio**. Type what you said in the recording, then what you want to say this time. Try a little `(laugh)` in the middle. Save the WAV or send the preview to Audio 1, 2 or 3. No juggling WAV files. :P
-- **A local prompt writer.** Give Qwen a picture and a few directions. You get an editable draft, and you decide if you want to use it.
-- **A preview while you wait.** Watch the motion develop and see what stage you're at, how long it's been running and an estmate for the current stage.
-- **Settings that stick.** Pick your models once and click **Remember models**. The video tab shows which checkpoint, writer and upscale setting you've got selected.
+- **Which model do I even download?** The extension checks your GPU, VRAM, and system RAM locally, then suggests a setup and narrows down the download list. No need to rack your brain over which version of Qwen to try first. :P
+- **Thumbnails.** I have over a thousand LoRAs. If you think I remember what they all look like by filename… lol. Open **Extra LoRAs** to browse, combine compatible H3 LoRAs, and adjust each strength. You can also copy LoRA tags from txt2img or img2img.
+- **Numbered references.** Drop files in one at a time to see which picture, video, or sound matches each number in your prompt.
+- **[Breeze TTS 2](docs/BREEZE.md) · experimental.** Got a recording of your own voice? Grab a voice model under **Settings → MiniMax H3 → Breeze TTS 2**, then head to **REF2VA → Audio**. Type what you said in the recording, then what you want to say this time. Try a little `(laugh)` in the middle. Save the WAV or send the preview to Audio 1, 2, or 3. No juggling WAV files. :P
+- **A local prompt writer.** Give Qwen a picture and a few directions. You get an editable draft, and you decide whether to use it.
+- **A preview while you wait.** Watch the motion develop and see what stage you’re at, how long it’s been running, and an estimate for the current stage.
+- **Settings that stick.** Pick your models once and click **Remember models**. The video tab shows which checkpoint, writer, and upscale setting you’ve got selected.
 - **Help right where you need it.** Hover over the controls for tips. I had to ask what “Mild edge sharpening” did too. XD
 
 ## Install
@@ -66,23 +66,23 @@ Already tried another MiniMax H3 extension? Disable it and restart Forge Neo fir
 1. Open **Extensions → Install from URL**.
 2. Paste this address and click **Install**.
 
-```text
-https://github.com/Hyokkuda/forge-neo-minimax-h3.git
-```
+   ```text
+   https://github.com/Hyokkuda/forge-neo-minimax-h3.git
+   ```
 
-3. Fully restart Forge Neo, open **MiniMax H3** and click **H3 settings**.
+3. Fully restart Forge Neo, open **MiniMax H3**, and click **H3 settings**.
 
 ### Doing it manually?
 
-Grab the ZIP from **Code → Download ZIP**. Extract it into Forge Neo's `extensions` folder and rename the extracted folder to `forge-neo-minimax-h3` if needed.
+Grab the ZIP from **Code → Download ZIP**. Extract it into Forge Neo’s `extensions` folder and rename the extracted folder to `forge-neo-minimax-h3` if needed.
 
-Check that you haven't accidently ended up with a folder inside another folder. You should be able to find this file.
+Check that you haven’t accidentally ended up with a folder inside another folder. You should be able to find this file.
 
 ```text
 Forge-Neo/extensions/forge-neo-minimax-h3/scripts/h3neo_tab.py
 ```
 
-Restart Forge Neo and you're good to go.
+Restart Forge Neo and you’re good to go.
 
 ### Updating
 
@@ -103,7 +103,7 @@ Keep your `models.local.json` and `breeze.local.json` files and `writer-context/
 | VAE attention | xFormers |
 | Comfy-Kitchen | 0.2.43 |
 
-I haven't figured out the minimum specs yet. If you're running this on a different card, I'd love to hear how it went. Please include the resolution and clip length, since those make a pretty big difference. Attention settings, models and upscaling also affect speed and memory use.
+I haven’t figured out the minimum specs yet. If you’re running this on a different card, I’d love to hear how it went. Please include the resolution and clip length, since those make a pretty big difference. Attention settings, models, and upscaling also affect speed and memory use.
 
 [Check compatibility and troubleshooting before downloading the big files](docs/GUIDE.md#troubleshooting)
 
@@ -113,22 +113,22 @@ Click **⚙ H3 settings** on the video tab or go to **Settings → MiniMax H3**.
 
 ### Let the extension do the guessing
 
-Check **Local hardware and suggested starting point** near the top of the page. On my 24 GB RTX 3090 with 64 GB of RAM, it suggests an INT8 checkpoint, the INT4 ConvRot text encoder and a 512 px short edge with **Memory saver** on. If I want help writing prompts, it suggests Qwen3-VL 4B Instruct.
+Check **Local hardware and suggested starting point** near the top of the page. On my 24 GB RTX 3090 with 64 GB of RAM, it suggests an INT8 checkpoint, the INT4 ConvRot text encoder, and a 512 px short edge with **Memory saver** on. If I want help writing prompts, it suggests Qwen3-VL 4B Instruct.
 
-The suggestions use your **total** memory. If you've got a game running in the background, good luck with that. :P Use **↻ Rescan hardware** to refresh the suggestions after a hardware change. Feeling brave? Tick **Show all downloads** to see larger and experimental models too. XD
+The suggestions use your **total** memory. If you’ve got a game running in the background, good luck with that. :P Use **↻ Rescan hardware** to refresh the suggestions after a hardware change. Feeling brave? Tick **Show all downloads** to see larger and experimental models too. XD
 
 ### Download models right inside Forge
 
-Already have the files? Skip straight to the dropdowns below **Download models**. Otherwise, here's how to grab them from Hugging Face without leaving Forge.
+Already have the files? Skip straight to the dropdowns below **Download models**. Otherwise, here’s how to grab them from Hugging Face without leaving Forge.
 
 1. Expand **Download models** and pick a file under **Model to download**. That empty box in the screenshot is normal. You get to choose what to download.
-2. Check **Source and destination** to see where the file comes from and where it'll land on your PC. Some files are over **20 GB** each, so you might wanna check your free space first. lol
+2. Check **Source and destination** to see where the file comes from and where it’ll land on your PC. Some files are over **20 GB** each, so you might wanna check your free space first. lol
 3. Click **Download**. Existing files stay untouched. Use **Check download** to refresh the status or **Stop** to cancel the download.
-4. Once it's done, click **↻ Refresh model lists** and select the file below. Click **📁 Folder** beside it to open its location.
+4. Once it’s done, click **↻ Refresh model lists** and select the file below. Click **📁 Folder** beside it to open its location.
 
 [![MiniMax H3 settings with Download models expanded above the installed model dropdowns and Folder buttons](docs/demo/download-models.webp)](docs/demo/download-models.webp)
 
-*Click the screenshot to zoom in. Those E: drive paths are mine. Yours will depend on where you keep your Forge models.*
+Click the screenshot to zoom in. Those E: drive paths are mine. Yours will depend on where you keep your Forge models.
 
 ### Which mode do I want?
 
@@ -140,7 +140,7 @@ Already have the files? Skip straight to the dropdowns below **Download models**
 | **L2VA** | Last Frame to Video and Audio | Closing image | FL2VA |
 | **REF2VA** | Reference to Video and Audio | Reference images, videos or audio | REF2VA |
 
-For **REF2VA**, you can use up to **9 images, 3 videos and 3 audio files**, with **12 files total**. For example, 8 pictures, 2 videos and 2 sounds will fit. Start at slot 1 for each type and fill the slots in order.
+For **REF2VA**, you can use up to **9 images, 3 videos, and 3 audio files** (**12 files total**). For example, 8 pictures, 2 videos and 2 sounds will fit. Start at slot 1 for each type and fill the slots in order.
 
 ### Where do the files go?
 
@@ -156,14 +156,14 @@ For **REF2VA**, you can use up to **9 images, 3 videos and 3 audio files**, with
 | Vision prompt writer | `models/MiniMax-H3/writer/` | Optional |
 | Tiny H3 preview decoder | `models/VAE-taesd/` | Optional |
 
-These paths use your Forge model location. You don't have to copy my folder names. I actualy have some of mine in `MINIMAX H3` and others in `MMH3`. Spaces, hyphens and capitalization are fine. `MM H3`, `MiniMaxH3`, `MiniMax H3` and `MiniMax-H3` all work.
+These paths use your Forge model location. You don’t have to copy my folder names. I actually have some in `MINIMAX H3` and others in `MMH3`. Spaces, hyphens, and capitalization are fine. `MM H3`, `MiniMaxH3`, `MiniMax H3` and `MiniMax-H3` all work.
 
 A recognizable H3 filename can work outside those subfolders too. If you renamed everything and a file is missing, try **Show all Forge models**.
 
 > [!IMPORTANT]
-> You'll see Qwen mentioned twice. The **H3 text encoder** is required for generation. The **Vision Prompt Writer** is optional and helps you write prompts. You can skip the writer entirely.
+> You’ll see Qwen mentioned twice. The **H3 text encoder** is required for generation. The **Vision Prompt Writer** is optional and helps you write prompts. You can skip the writer entirely.
 >
-> You'll need **both VAEs**, even for a silent video.
+> You’ll need **both VAEs**, even for a silent video.
 
 ### Save yourself a few clicks next time
 
@@ -177,12 +177,12 @@ H3 reloads those choices when the interface opens. Check the little summary abov
 
 ## First render
 
-Let's make sure everything works before asking your GPU for a ten-second masterpiece. :P
+Let’s make sure everything works before asking your GPU for a ten-second masterpiece. :P
 
 1. Pick **I2VA** and drop a picture into **Opening frame**.
 2. Set **Target seconds** to **5** and **Short edge** to **512**.
-3. Pick **All in one** to type everything in one box. Prefer seperate boxes for the action, sound and music? Choose **Separate fields** and H3 fills in the headings for you.
-4. Describe what should move. If you've got a picture of paper lanterns, try the prompt below.
+3. Pick **All in one** to type everything in one box. Prefer separate boxes for the action, sound, and music? Choose **Separate fields**, and H3 fills in the headings for you.
+4. Describe what should move. If you’ve got a picture of paper lanterns, try the prompt below.
 5. Open **Sampling and output** and check the settings in the table. Leave upscaling and export effects off for the first run.
 6. Click **Generate video**.
 
@@ -210,30 +210,30 @@ Let's make sure everything works before asking your GPU for a ten-second masterp
 | H.264 CRF | 10 |
 
 > [!TIP]
-> Double-check **Target seconds**. I wrote “five seconds” in my prompt, left the slider at ten and had to hit **Interrupt**. Whoops. XD
+> Double-check **Target seconds**. I wrote “five seconds” in my prompt, left the slider at ten, and had to hit **Interrupt**. Whoops. XD
 >
-> H3 works in groups of frames. With the slider at 5 you'll get 124 frames at 24 FPS, or about 5.17 seconds.
+> H3 works in groups of frames. With the slider at 5, you’ll get 124 frames at 24 FPS, or about 5.17 seconds.
 
-**Generate video** turns into **Interrupt** while it's working. When you're done, check **Render status** for the exact path. Forge saves the MP4 and a JSON file with your generation settings in its video output folder.
+**Generate video** turns into **Interrupt** while it’s working. When you’re done, check **Render status** for the exact path. Forge saves the MP4 and a JSON file with your generation settings in its video output folder.
 
 ## 🧠 Vision Prompt Writer
 
-On days when I'm too lazy to write the whole prompt, I put somthing like this in **Direction**.
+On days when I’m too lazy to write the whole prompt, I put something like this in **Direction**.
 
 ```text
 The woman looks directly at the viewer and says, "Are you looking for this?"
 ```
 
-You can add how she looks, how she delivers the line, what moves in the background, where the camera goes and how the shot ends. Mention any sound effects or music you want.
+You can add how she looks, how she delivers the line, what moves in the background, where the camera goes, and how the shot ends. Mention any sound effects or music you want.
 
-Click **Write draft**. Read the draft, edit anything that sounds wierd, then click **Use draft as video prompt** when you're happy with it.
+Click **Write draft**. Read the draft, edit anything that sounds weird, then click **Use draft as video prompt** when you’re happy with it.
 
 ### What if I want her to speak another language?
 
 Leave **Spoken language** blank to let the writer follow each quote. You can write your directions in English and still have someone speak French.
 
 ```text
-The man opens the door, pauses and says, "Je veux une baguette."
+The man opens the door, pauses, and says, "Je veux une baguette."
 ```
 
 Want the writer to translate the line? Just ask.
@@ -245,15 +245,15 @@ Make her say "I love you so much" in Spanish.
 You can also set **Spoken language** to override the language for all spoken lines. For a conversation in multiple languages, leave it blank and specify who says what.
 
 > [!NOTE]
-> Check the dialogue before rendering, especialy short lines. The writer can get the language or translation wrong, and H3 can still pronounce things differently.
+> Check the dialogue before rendering, especially short lines. The writer can get the language or translation wrong, and H3 can still pronounce things differently.
 >
-> The writer sees still images and your written directions. If you're using a video or audio reference, tell it how you want that file used.
+> The writer sees still images and your written directions. If you’re using a video or audio reference, tell it how you want that file used.
 
 [More about the Vision Prompt Writer](docs/GUIDE.md#optional-local-writer)
 
 ## 👁️ Live motion preview
 
-Want to know if the character is moving yet? Turn on **Live motion preview** before you click **Generate video**. You'll get a little silent loop that updates between sampling passes.
+Want to know if the character is moving yet? Turn on **Live motion preview** before you click **Generate video**. You’ll get a little silent loop that updates between sampling passes.
 
 You can tweak these under **Settings → MiniMax H3**.
 
@@ -267,15 +267,15 @@ You can tweak these under **Settings → MiniMax H3**.
 | Preview resolution | Controls the displayed preview size |
 | WebP quality | Controls preview compression and quality |
 
-If the preview looks fuzzy, don't panic. It's a quick aproximation. The last preview stays on screen while H3 refines and decodes the video, so it can sit there for a while even when everything's working.
+If the preview looks fuzzy, don’t panic. It’s a quick approximation. The last preview stays on screen while H3 refines and decodes the video, so it can sit there for a while even when everything’s working.
 
-There's also an optional local preview file if you want to hook it up to another app or, say, a Discord bot someday. 👀
+There’s also an optional local preview file if you want to hook it up to another app or, say, a Discord bot someday. 👀
 
 [Live motion preview settings](docs/GUIDE.md#live-motion-preview)
 
 ## 🔍 Enhanced latent upscaling
 
-This is the part I'd try next if your first video came out a little soft. Pick the H3 2× latent upscaler to double the width and height before H3 decodes the video.
+This is the part I’d try next if your first video came out a little soft. Pick the H3 2× latent upscaler to double the width and height before H3 decodes the video.
 
 | Base resolution | 2× latent resolution |
 | --- | --- |
@@ -284,13 +284,13 @@ This is the part I'd try next if your first video came out a little soft. Pick t
 | 640 × 960 | 1280 × 1920 |
 | 1152 × 768 | 2304 × 1536 |
 
-**Enhanced Latent Upscale** adds another pass that works on smaller, overlapping sections of the video to bring out fine details. You'll see **Refining tiles** in the progress bar when it kicks in. It's experimental and takes extra time and memory.
+**Enhanced Latent Upscale** adds another pass that works on smaller, overlapping sections of the video to bring out fine details. You’ll see **Refining tiles** in the progress bar when it kicks in. It’s experimental and takes extra time and memory.
 
-A few other options worth knowing about if you're getting close to your VRAM limit...
+A few other options worth knowing about if you’re getting close to your VRAM limit…
 
 - **Lower VRAM for latent 2×** enlarges the clip in overlapping chunks of time.
 - **Memory saver** reduces peak memory use during sampling.
-- **Sparse attention** can speed things up, though fine details may change. It's experimental. Try the same seed with it on and off to see if you notice a diffrence.
+- **Sparse attention** can speed things up, though fine details may change. It’s experimental. Try the same seed with it on and off to see if you notice a difference.
 
 > [!IMPORTANT]
 > Set **Forge frame upscaler** to **None** when using the H3 latent upscaler. Pick one upscaler at a time.
@@ -302,11 +302,11 @@ A few other options worth knowing about if you're getting close to your VRAM lim
 Both save a second MP4. You get to keep the original 24 FPS video either way.
 
 - **Smoother motion · 48 FPS** uses FFmpeg to estimate the frames in between. Look closely at hands and lips when someone talks. If they look smeared, compare the same moment in the original.
-- **Mild edge sharpening** adds contrast along outlines. It can help with slighty soft edges, but it can also make grain more obvious or leave a bright line around things.
+- **Mild edge sharpening** adds contrast along outlines. It can help with slightly soft edges, but it can also make grain more obvious or leave a bright line around things.
 
 ## Recreate Aubera’s FL2VA setup
 
-I used the same picture of Aubera in both slots. The idea was to let her deliver the line, give you a little smile and settle back into the pose she started in.
+I used the same picture of Aubera in both slots. The idea was to let her deliver the line, give you a little smile, and settle back into the pose she started in.
 
 | Control | Setting |
 | --- | --- |
@@ -346,19 +346,19 @@ Choose **FL2VA** and add the opening and closing frames. See that slider sitting
 
 ### 2. Check the sampler
 
-Here's where I set the steps, Turbo strength, video and audio shifts, and memory options. **Forge frame upscaler** stays at **None** because I'm using latent 2×.
+Here’s where I set the steps, Turbo strength, video and audio shifts, and memory options. **Forge frame upscaler** stays at **None** because I’m using latent 2×.
 
 ![Sampling and output controls](docs/demo/sampling.webp)
 
 ### 3. Tell Qwen what should happen
 
-I gave it the character details, the expression I wanted and the exact line in quotes. I also picked English for this one.
+I gave it the character details, the expression I wanted, and the exact line in quotes. I also picked English for this one.
 
 ![Direction and language controls](docs/demo/direction.webp)
 
 ### 4. Read the draft
 
-I always check that the line made it into the draft before clicking **Use draft as video prompt**. Waiting six minutes just to find out she forgot to say anything is a bit embarassing. XD
+I always check that the line made it into the draft before clicking **Use draft as video prompt**. Waiting six minutes to find out she forgot to say anything is a bit embarrassing. XD
 
 ![English line and editable draft](docs/demo/draft.webp)
 
@@ -381,7 +381,7 @@ That green bar at 100%? The writer finished its job. We still have to click **Ge
 
 ### Where did my models go?
 
-Try **Refresh model lists**, then **Show all Forge models**. Check the folders above if they're still missing.
+Try **Refresh model lists**, then **Show all Forge models**. Check the folders above if they’re still missing.
 
 ### Everything went blank after a restart
 
@@ -389,7 +389,7 @@ Click **Restore saved models** before you save anything else. Check that `models
 
 ### Why does it get blurry when she talks?
 
-Compare the original 24 FPS clip with the 48 FPS copy first. If only the copy looks off, leave interpolation off next time. If both are soft, check that you've selected the H3 latent upscaler, enabled **Enhanced Latent Upscale** and seen **Refining tiles** during the render.
+Compare the original 24 FPS clip with the 48 FPS copy first. If only the copy looks off, leave interpolation off next time. If both are soft, check that you’ve selected the H3 latent upscaler, enabled **Enhanced Latent Upscale**, and seen **Refining tiles** during the render.
 
 ### I'm out of VRAM
 
@@ -397,11 +397,11 @@ Try a shorter clip at a smaller short edge. Turn on **Memory saver** and close a
 
 ### Qwen isn't showing up
 
-Put the complete Transformers model in its own folder under `models/MiniMax-H3/writer/`. Open that folder and look for `config.json`, the processor, tokenizer and weights. A standalone GGUF file won't work with this writer.
+Put the complete Transformers model in its own folder under `models/MiniMax-H3/writer/`. Open that folder and look for `config.json`, the processor, tokenizer, and weights. A standalone GGUF file won’t work with this writer.
 
 ### Is it stuck?
 
-Click **Refresh progress**. Loading models and decoding a video can take a while. If you hit **Interrupt**, give Forge a chance to finish the current operation. It can't always stop immediatly.
+Click **Refresh progress**. Loading models and decoding a video can take a while. If you hit **Interrupt**, give Forge a chance to finish the current operation. It can’t always stop immediately.
 
 ### A model failed validation
 
@@ -422,24 +422,24 @@ Click **Check model files** and see which file failed. Compare its size and SHA2
 
 ## 🐛 Found a bug?
 
-It's still a beta. If something breaks, please [open an issue](https://github.com/Hyokkuda/forge-neo-minimax-h3/issues) and tell me what you clicked just before it happend. If you can get it to happen twice, even better!
+It’s still a beta. If something breaks, please [open an issue](https://github.com/Hyokkuda/forge-neo-minimax-h3/issues) and tell me what you clicked just before it happened. If you can reproduce it twice, even better!
 
-A few things that help me reproduce it...
+A few things that help me reproduce it…
 
 - Your Forge Neo and extension versions, operating system, Python and PyTorch versions.
-- Your graphics card, VRAM and system RAM.
-- The mode, models, quantization, resolution, duration and sampling settings you used.
+- Your graphics card, VRAM, and system RAM.
+- The mode, models, quantization, resolution, duration, and sampling settings you used.
 - Where it stopped and the relevant console output, including the traceback if there is one.
 
-Please remove private paths, personal info and credentials before posting.
+Please remove private paths, personal info, and credentials before posting.
 
 ## 🤝 How this came about
 
-I'm [Hyokkuda](https://github.com/Hyokkuda), and I maintain this version. A huge thank you to **[Haoming02](https://github.com/Haoming02)** for developing and maintaining [Forge Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo). It's where I spend most of my time generating images, so naturally I wanted to make my videos here too. :P
+I’m [Hyokkuda](https://github.com/Hyokkuda), and I maintain this version. Huge thanks to **[Haoming02](https://github.com/Haoming02)** for developing and maintaining [Forge Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo). It’s where I spend most of my time generating images, so naturally I wanted to make my videos here too. :P
 
-This project is a modified distribution of [eduardoabreu81/minimax-h3-forge-neo v0.15.2](https://github.com/eduardoabreu81/minimax-h3-forge-neo). Eduardo's project provides the native H3 engine and much of the underlying Forge integration.
+This project is a modified distribution of [eduardoabreu81/minimax-h3-forge-neo v0.15.2](https://github.com/eduardoabreu81/minimax-h3-forge-neo). Eduardo’s project provides the native H3 engine and much of the underlying Forge integration.
 
-I wanted a dedicated video tab with its own model choices and processing runner. Then came the prompt writer, visual reference slots, previews, tiled refinement and export controls. Somewhere along the way, “I just want to animate a picture” got a little out of hand. lol
+I wanted a dedicated video tab with its own model choices and processing runner. Then came the prompt writer, visual reference slots, previews, tiled refinement, and export controls. Somewhere along the way, “I just want to animate a picture” got a little out of hand. lol
 
 ### Special thanks
 
@@ -462,4 +462,4 @@ This project is distributed under the **GNU Affero General Public License v3.0 (
 
 See the [LICENSE](LICENSE) file for the complete license terms.
 
-Model weights, third-party components and external resources remain subject to their respective licenses.
+Model weights, third-party components, and external resources remain subject to their respective licenses.
