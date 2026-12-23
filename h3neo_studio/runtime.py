@@ -195,7 +195,7 @@ def render(mode,prompt,aspect,short,seconds,seed,steps,vs,aus,strength,sampler,a
                 except Exception as exc:
                     print('[H3 preview] unavailable:',exc)
             with monitor() as p.studio_mark:
-                p.studio_mark(f'0.1.21 | extra sampling reserve {3 if reserve else 0} GiB')
+                p.studio_mark(f'0.1.26 | extra sampling reserve {3 if reserve else 0} GiB')
                 result=processing.process_images(p)
             path=getattr(result,'video_path',None)
             if not path or not Path(path).is_file():

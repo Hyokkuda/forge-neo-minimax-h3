@@ -45,3 +45,13 @@
 #h3neo_help_bubble strong {display:block; color:#cfc5ff; margin-bottom:3px;}
 #h3neo_motion .h3-motion {text-align:center; font-size:.9rem; color:var(--body-text-color);}
 #h3neo_motion img {display:block; margin:8px auto; width:auto; max-width:100%; max-height:40vh; border-radius:8px;}
+
+/* Breeze voice controls are scoped to REF2VA. */
+#h3neo_cues summary {cursor:pointer;font-weight:600;padding:.35rem 0;}
+#h3neo_cues strong {display:block;margin:.65rem 0 .25rem;font-size:.9em;}
+#h3neo_cues button {font:inherit;font-size:.9em;color:inherit;background:var(--background-fill-secondary,#253044);border:1px solid var(--block-border-color,#64748b);border-radius:1rem;margin:.1rem .25rem .1rem 0;padding:.2rem .6rem;cursor:pointer;}
+#h3neo_cues button:hover,#h3neo_cues button:focus-visible,#h3neo_voice_save a:hover {border-color:#8b91ff;box-shadow:0 0 0 1px #8b91ff;}
+#h3neo_voice_actions {align-items:center!important;gap:.5rem!important;flex-wrap:wrap!important;}
+#h3neo_voice_save {min-width:0!important;flex:0 0 auto!important;width:fit-content!important;}
+#h3neo_voice_save :is(a,span) {display:inline-flex;align-items:center;min-height:2.15rem;box-sizing:border-box;padding:.4rem .85rem;border:1px solid #8995ed;border-radius:7px;font-weight:600;color:inherit;text-decoration:none;background:rgba(109,122,238,.16);}
+#h3neo_voice_save span {opacity:.55;}

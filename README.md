@@ -6,14 +6,15 @@ So, here's **MiniMax H3**! You get a video tab right beside your usual Forge tab
 
 **You don't need ComfyUI, a separate server or a workflow to import.**
 
-**v0.1.21 beta** · [Install](#install) · [Choose models](#choose-models) · [First render](#first-render) · [User guide](docs/GUIDE.md) · [Release notes](RELEASE.md)
+**v0.1.26 beta** · [Install](#install) · [Choose models](#choose-models) · [First render](#first-render) · [User guide](docs/GUIDE.md) · [Release notes](RELEASE.md)
 
 ## 🎬 Wanna see how it works?
 
-| Video | Generation mode | Duration | Audio |
+| Video | Mode | What to watch for | Clip length |
 | --- | --- | --- | --- |
-| [Aubera](#aubera--fl2va) | **FL2VA** · First and Last Frame to Video and Audio | 5 seconds (25-second demonstration) | ✅ |
-| [Flirty Chi-Chi](#flirty-chi-chi--ref2va) | **REF2VA** · Reference to Video and Audio | 17.7 seconds | ✅ |
+| [Aubera](#aubera--fl2va) | **FL2VA** · First and last frames | I used the same picture twice. See if you can spot where the loop starts over. :P | 25 sec demo with a 5 sec render |
+| [Flirty Chi-Chi](#flirty-chi-chi--ref2va) | **REF2VA** · Reference media | Watch Chi-Chi’s expressions with the sound on! | 17.7 sec |
+| [Breeze TTS 2](#breeze-tts-2) | **REF2VA** · Voice cloning | Hear the sample and the new line in Forge. | 15.4 sec |
 
 ### Aubera · FL2VA
 
@@ -27,25 +28,30 @@ On my **RTX 3090 with 24 GB of VRAM**, a similar five-second clip usualy takes *
 
 📷 [View the full interface screenshot](docs/demo/result.webp)
 
----
-
 ### Flirty Chi-Chi · REF2VA
 
 https://github.com/user-attachments/assets/8acb4a21-811c-44cd-a4aa-6ccbe0eb0b64
 
-This time I went with **REF2VA**. You can give MiniMax H3 reference pictures, video clips and even audio files to help guide the generation.
+This time I went with **REF2VA**. You can give H3 pictures, video clips or audio to guide the scene. And yeah, I had a little fun with this one. XD
 
-And yeah, I might have had a little too much fun with this one. XD
+### Breeze TTS 2
 
-🔊 Make sure you have your sound on!
+🎙️ [Watch the voice cloning demo with sound](https://raw.githubusercontent.com/Hyokkuda/forge-neo-minimax-h3/main/docs/demo/breeze-tts.mp4)
 
----
+Ever get the voice just right and then realize you want to change the line? Yeah, me too. XD
+
+Open **REF2VA → Audio → Breeze TTS 2** and upload a clean recording of one speaker you have permission to use. **Exact words in the sample** is required. For best accuracy, type every word you hear. If the speaker laughs halfway through, put your cursor right there and pick `(laugh)` from **Sound examples**.
+
+In **New dialogue**, type what you want the voice to say this time. The sound buttons work in both boxes. Check the name beside **Sound examples** to see where the next cue will land.
+
+Click **Generate voice**, listen, then **Save as WAV** or send it straight to **Audio 1, 2 or 3**. [Model setup and sound cues](docs/BREEZE.md)
 
 ## ✨ A few things I really wanted in here
 
 - **Which model do I even download?** The extension checks your GPU, VRAM and system RAM locally, then suggests a setup and narrows down the download list. No need to rack your brain over which version of Qwen to try first. :P
 - **Thumbnails.** I have over a thousand LoRAs. If you think I remember what they all look like by filename... lol. Open **Extra LoRAs** to browse, combine compatible H3 LoRAs and adjust each strength. You can also copy LoRA tags from txt2img or img2img.
 - **Numbered references.** Drop files in one at a time and see wich picture, video or sound goes with each number in your prompt.
+- **[Breeze TTS 2](docs/BREEZE.md) · experimental.** Got a recording of your own voice? Grab a voice model under **Settings → MiniMax H3 → Breeze TTS 2**, then head to **REF2VA → Audio**. Type what you said in the recording, then what you want to say this time. Try a little `(laugh)` in the middle. Save the WAV or send the preview to Audio 1, 2 or 3. No juggling WAV files. :P
 - **A local prompt writer.** Give Qwen a picture and a few directions. You get an editable draft, and you decide if you want to use it.
 - **A preview while you wait.** Watch the motion develop and see what stage you're at, how long it's been running and an estmate for the current stage.
 - **Settings that stick.** Pick your models once and click **Remember models**. The video tab shows which checkpoint, writer and upscale setting you've got selected.
@@ -80,7 +86,7 @@ Restart Forge Neo and you're good to go.
 
 ### Updating
 
-Keep your `models.local.json` file and `writer-context/` folder when updating manually. Restart Forge Neo and press **Ctrl + F5** in your browser to refresh the interface.
+Keep your `models.local.json` and `breeze.local.json` files and `writer-context/` folder when updating manually. Restart Forge Neo and press **Ctrl + F5** in your browser to refresh the interface.
 
 ## 🖥️ What I'm running
 

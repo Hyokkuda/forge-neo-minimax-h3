@@ -121,6 +121,13 @@ class Studio(unittest.TestCase):
             self.assertFalse(stop['visible'])
             args=events['generate'][0]
             self.assertEqual(len(args),58)
+            for index in range(1,4):
+                incoming,outgoing=events[f'send_audio_{index}']
+                self.assertEqual(incoming[1:],args[18:33])
+                self.assertEqual(outgoing[:3],args[30:33])
+                self.assertEqual(outgoing[3].kw['label'],'Voice status')
+            self.assertIs(events['preview_voice'][0][-1],events['download'][0][0])
+            self.assertIs(events['preview_voice'][1][1],incoming[0])
             self.assertEqual([x.kw['type'] for x in args[16:27]],['pil']*11)
             with patch.object(runtime,'job',return_value=('a.mp4','ok')) as execute:
                 env['generate'].__globals__['ERROR']=''

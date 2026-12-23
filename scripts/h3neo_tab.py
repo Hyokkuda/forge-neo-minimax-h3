@@ -18,7 +18,7 @@ from forge_h3 import upscale
 from forge_h3.native import compat
 from h3neo_studio import core,preferences,visual,runtime,writer,latent,editor,downloads,catalog as sources
 from h3neo_studio.meter import meter
-from h3neo_studio import preview
+from h3neo_studio import preview,breeze
 
 PROFILE=ROOT/'models.local.json'
 ERROR=''
@@ -325,6 +325,25 @@ def tab():
                     gr.Markdown('**Audio**')
                     with gr.Row():
                         inputs.extend(gr.Audio(label=f'Audio {i}',sources=['upload'],type='filepath',min_width=180,interactive=True) for i in range(1,4))
+                    with gr.Accordion('🎙 Breeze TTS 2 · voice cloning',open=False):
+                        with gr.Row():
+                            voice_sample=gr.Audio(elem_classes=['h3-tip-voicesample'],label='Voice sample · one speaker',sources=['upload'],type='filepath',interactive=True)
+                            transcript=gr.Textbox(label='Exact words in the sample · required',elem_id='h3neo_transcript',elem_classes=['h3-tip-transcript'],lines=4,info='For best accuracy, include every word. If you hear a laugh, sigh or other sound, add the matching cue from Sound examples where it occurs.',placeholder='Transcribe the recording word for word.')
+                        speech=gr.Textbox(label='New dialogue · English or Chinese',lines=3,elem_id='h3neo_speech',elem_classes=['h3-tip-speech'],placeholder='Type what you want the cloned voice to say. Use Sound examples to add sounds between words.')
+                        gr.HTML(value=breeze.cue_buttons(),elem_id='h3neo_cues')
+                        with gr.Accordion('Voice direction · optional',open=False):
+                            delivery=gr.Textbox(elem_classes=['h3-tip-delivery'],label='How to say the whole line',placeholder='Whisper the entire sentence slowly, as if someone is asleep nearby.')
+                            gr.Markdown('Leave blank to follow the sample. Use an inline cue like `(sigh)` for one sound.')
+                        speak=gr.Button('🎙 Generate voice',size='sm',elem_classes=['h3-compact','h3-tip-speak'])
+                        voice_clip=gr.State(None)
+                        listen=gr.Audio(elem_classes=['h3-tip-listen'],label='Voice preview',interactive=False,format='wav')
+                        with gr.Row(elem_id='h3neo_voice_actions'):
+                            voice_save=gr.HTML(elem_classes=['h3-tip-voicesave'],value=breeze.NO_SAVE,elem_id='h3neo_voice_save')
+                            destinations=[]
+                            for number in (1,2,3):
+                                assign=gr.Button(f'↗ Send to Audio {number}',size='sm',elem_classes=['h3-compact','h3-tip-voicesend'])
+                                destinations.append(assign)
+                        voice_status=gr.Textbox(elem_classes=['h3-tip-voicestatus'],label='Voice status',interactive=False,lines=2,value='2–15 seconds per clip · 15 seconds total. Set up the model in Settings → MiniMax H3 → Breeze TTS 2.')
                 style=gr.Radio([editor.RAW,editor.SPLIT],value=editor.RAW,label='Prompt editor',elem_classes=['h3-tip-style'])
                 prompt=gr.Textbox(label='Video prompt',lines=7,placeholder='Describe the shot, movement and sound.',elem_classes=['h3-tip-prompt'])
                 with gr.Group(visible=False) as separate:
@@ -365,6 +384,13 @@ def tab():
                         unlock=gr.Checkbox(label='Show all downloads • include experimental and larger models',value=False,elem_classes=['h3-tip-unlock'])
                         scan=gr.Button('↻ Rescan hardware',size='sm',elem_classes=['h3-tip-scan', 'h3-compact'])
                     folder_status=gr.Textbox(label='Folder shortcut',interactive=False,lines=1)
+                    with gr.Accordion('🎙 Breeze TTS 2 · voice model and download',open=False):
+                        with gr.Row(elem_classes=['h3-model-row']):
+                            voice_model=gr.Dropdown([breeze.AUTO,*breeze.BUILDS],value=breeze.preferred(),elem_classes=['h3-tip-voicemodel'],label='REF2VA voice model · saved automatically',interactive=True)
+                            verify=gr.Button('↓ Get voice model',size='sm',scale=0,min_width=140,elem_classes=['h3-folder','h3-tip-breezecheck'])
+                        voice_setup=gr.Textbox(label='Breeze model status',interactive=False,lines=2,value='Auto reuses installed files. Click Get voice model to check or download missing files. Auto downloads BF16 (about 7.7 GB) if needed.')
+                        voice_model.input(breeze.remember_voice,[voice_model],[voice_setup],queue=False)
+                        verify.click(breeze.download,[voice_model],[voice_setup])
                     with gr.Accordion('Vision writer • instructions and new models',open=False):
                         gr.Markdown('Edit the system prompt for each mode. Save before switching modes. Dialogue rules are added afterwards. Restore loads a draft. Save it to confirm.')
                         context_mode=gr.Radio(core.MODES,value='T2VA',label='Edit instructions for',elem_classes=['h3-tip-context_mode'])
@@ -479,6 +505,10 @@ def tab():
         fetch.click(downloads.start,[pick],[transfer_status],queue=False)
         cancel.click(downloads.cancel,[],[transfer_status],queue=False)
         poll.click(downloads.status,[],[transfer_status],queue=False,show_progress="hidden")
+        speak.click(breeze.preview_voice,[voice_sample,transcript,speech,delivery,voice_model],[listen,voice_clip,voice_status,voice_save])
+        for number,button in enumerate(destinations,1):
+            button.click(breeze.target_slot(number),[voice_clip]+inputs[2:],inputs[-3:]+[voice_status])
+        restore_btn.click(breeze.preferred,[],[voice_model],queue=False,show_progress="hidden")
         refresh_btn.click(refresh,[show_all]+models,models+[connection])
         show_all.change(refresh,[show_all]+models,models+[connection])
         restore_btn.click(restore,[show_all],models+[enhance,low,connection],queue=False,show_progress="hidden")

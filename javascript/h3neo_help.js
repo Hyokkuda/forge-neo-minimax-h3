@@ -2,6 +2,17 @@
     if (window.h3neoHelp) return;
     window.h3neoHelp = true;
     const tips = {
+        voicesample:"Upload a clear recording of one speaker you have permission to use. Avoid background music and overlapping voices.",
+        transcript:"Required for voice cloning. For best accuracy, match the recording word for word, including repetitions. Use Sound examples to mark sounds you actually hear.",
+        speech:"Write the new line in English or Chinese. Place the cursor where you want a sound, then pick a cue from Sound examples.",
+        delivery:"Optional. Describe how to say the entire line, such as slowly or in a whisper. Leave blank to follow the sample.",
+        listen:"Listen to the latest take. After changing the script or sample, generate again before saving or sending.",
+        voicesave:"Generate a voice first, then save the latest take as a WAV. Your browser may use its Downloads folder.",
+        voicestatus:"Check generation results and the time available for REF2VA audio. The three slots share a 15-second limit.",
+        voicemodel:"Auto looks for an installed model first. Your choice is saved automatically. Use Get voice model to check for missing files.",
+        speak:"Generate the new line using the uploaded voice. Forge frees GPU memory first. Breeze exits before you render.",
+        breezecheck:"Find an installed copy or download the selected model and audio tokenizer from Hugging Face. Auto downloads BF16 if needed (about 7.7 GB).",
+        voicesend:"Copy the last generated recording to this numbered audio slot. Existing audio stays in place. Generate again after editing the text.",
         motion:"Show a silent loop of the current prediction. Early passes are rough. This updates between passes, then holds during refinement and disappears after generation.",
         sampler:"The sampler decides how noise is removed. Start with Res Multistep. Try Euler with the same seed and steps to compare motion and texture. The Simple scheduler fixes how noise levels are spaced across steps.",
         steps:"Each step is another pass over your video. Start at 8 for the bundled frame Turbo, 4 for reference Turbo, or 20 without Turbo. More steps cost time and can make a Turbo result worse.",
