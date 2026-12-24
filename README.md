@@ -6,7 +6,7 @@ So, here’s **MiniMax H3**! You get a video tab right beside your usual Forge t
 
 **You don’t need ComfyUI for MiniMax H3 anymore!**
 
-**v0.1.28.1 beta** · [Install](#install) · [Choose models](#choose-models) · [First render](#first-render) · [User guide](docs/GUIDE.md) · [Release notes](RELEASE.md)
+**[v0.2.0-beta](https://github.com/Hyokkuda/forge-neo-minimax-h3/releases/tag/v0.2.0-beta)** · [Install](#install) · [Choose models](#choose-models) · [First render](#first-render) · [User guide](docs/GUIDE.md) · [Release notes](RELEASE.md)
 
 ### What’s new in v0.2.0-beta?
 
