@@ -8,7 +8,7 @@ So, here’s **MiniMax H3**! You get a video tab right beside your usual Forge t
 
 **v0.1.28.1 beta** · [Install](#install) · [Choose models](#choose-models) · [First render](#first-render) · [User guide](docs/GUIDE.md) · [Release notes](RELEASE.md)
 
-### What’s new in v0.1.28.1?
+### What’s new in v0.2.0-beta?
 
 Stuck at **Ready · 0:00** while the console keeps moving? The missing progress script is back. The preview fills more of the panel, and **Enhanced Latent Upscale** is beside **Generate video** so you can check it before a long render.
 
