@@ -1,10 +1,12 @@
-# Forge Neo MiniMax H3 v0.1.28.1-beta
+# Forge Neo MiniMax H3 v0.2.0-beta
 
-**December 24, 2026** · [Installation](README.md#install) · [GGUF setup](docs/GUIDE.md#gguf-writers) · [User guide](docs/GUIDE.md)
+**December 24, 2026** · [Release and video demo](https://github.com/Hyokkuda/forge-neo-minimax-h3/releases/tag/v0.2.0-beta) · [Installation](README.md#install) · [GGUF setup](docs/GUIDE.md#gguf-writers) · [User guide](docs/GUIDE.md)
 
 If your progress bar sat at **Ready · 0:00** while Forge was clearly busy in the console, this update is for you. I also fixed the writer dropping words from dialogue, including the names I’d spelled out just to get the pronunciation right. XD
 
-### What changed since v0.1.26
+**Already installed Beta 2?** The original ZIP and Forge console may show the internal version `0.1.28.1`. If you installed the ZIP from this release, you already have Beta 2.
+
+## What changed since v0.1.26
 
 - **Progress and previews.** The missing refresh script is back. The elapsed time, stage and preview update while the tab is visible. The preview uses the available width, and Tiny H3 can decode up to 512 px on the long edge.
 - **Refinement is easier to check.** Look beside **Generate video** for **Enhanced Latent Upscale**. If the summary says **2× only**, H3 will enlarge the video and skip the extra detail pass. Turn refinement on if you want it, then click **Remember models**.
@@ -12,15 +14,15 @@ If your progress bar sat at **Ready · 0:00** while Forge was clearly busy in th
 - **Per-model writer settings.** Save sampling preferences for each writer and import a TextGen character from a local `assistant.yaml`.
 - **Dialogue spelling.** This is the new fix since v0.1.28. The writer keeps complete tags like `<d>[English] My name is Tellos.</d>` intact in the draft. Use ordinary quotes when you want the language override to translate a line. H3 can still pronounce words differently in the final audio.
 
-### Updating
+## Updating
 
 1. Close Forge Neo. Back up `models.local.json`, `breeze.local.json`, `gguf.local.json`, `writer-context/` and `writer-presets/` if you have them.
-2. Update the existing extension, or extract the **FULL** ZIP from [Releases](https://github.com/Hyokkuda/forge-neo-minimax-h3/releases) into Forge Neo’s `extensions` folder. Keep one copy of `forge-neo-minimax-h3`. Leave your model files and cached runtime in place.
+2. Update the existing extension through Forge Neo. For a manual update, download [Forge-Neo-MiniMax-H3-v0.2.0-beta.zip](https://github.com/Hyokkuda/forge-neo-minimax-h3/releases/download/v0.2.0-beta/Forge-Neo-MiniMax-H3-v0.2.0-beta.zip) and extract it into Forge Neo’s `extensions` folder. Keep one copy of `forge-neo-minimax-h3`. Leave your model files and cached runtime in place.
 3. Restart Forge and press **Ctrl + F5**. Open MiniMax H3 and check your selected models and refinement setting. You can keep your existing Python environment.
 
-### Quick checks
+## Quick checks
 
-If the timer stays at zero, check that `javascript/h3neo_progress.js` exists. If Forge reports a missing `forge_h3` module, make sure the `forge_h3` and `scripts` folders sit side by side. Both are in the full ZIP.
+If the timer stays at zero, check that `javascript/h3neo_progress.js` exists. If Forge reports a missing `forge_h3` module, make sure the `forge_h3` and `scripts` folders sit side by side. The release ZIP includes both folders.
 
 This is a beta. If something breaks, please [open an issue](https://github.com/Hyokkuda/forge-neo-minimax-h3/issues) with your GPU, Forge version, generation mode and relevant console lines. Remove private paths and credentials first.
 
