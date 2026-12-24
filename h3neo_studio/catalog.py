@@ -123,5 +123,9 @@ def matches(i,name,path=''):
 
 def filtered(lists,paths,saved,show_all=False):
     if show_all: return lists
-    return [[x for x in group if x==saved[i] or matches(i,x,paths.get((i,x),''))]
-            for i,group in enumerate(lists)]
+    from .storage import resolve_name
+    result=[]
+    for i,group in enumerate(lists):
+        selected=resolve_name(saved[i],group)
+        result.append([x for x in group if x==selected or matches(i,x,paths.get((i,x),''))])
+    return result

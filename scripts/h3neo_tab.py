@@ -18,9 +18,10 @@ from forge_h3 import upscale
 from forge_h3.native import compat
 from h3neo_studio import core,preferences,visual,runtime,writer,latent,editor,downloads,catalog as sources
 from h3neo_studio.meter import meter
-from h3neo_studio import preview,breeze,profiles
+from h3neo_studio import preview,breeze,profiles,__version__
 
-PROFILE=ROOT/'models.local.json'
+from h3neo_studio import storage,info_panel
+PROFILE=storage.private('models.local.json')
 ERROR=''
 try:
     problems=compat.check()
@@ -58,8 +59,9 @@ def selected_models(mode,frame,ref,writer_name,latent_name,enhance):
         name=name or 'Select a model'
         short=name.replace(chr(92),'/').split('/')[-1].replace('.safetensors','')
         return f'<span title="{escape(name)}"><b>{label}</b> {escape(short)}</span>'
-    detail='Off' if not latent_name or latent_name==core.OFF else ('2× + refinement' if enhance else '⚠ 2× only · refinement off')
+    detail='Off' if not latent_name or latent_name==core.OFF else ('2× + refinement' if enhance else '2× only · refinement off')
     return '<small style="overflow-wrap:anywhere">'+' · '.join((
+        f'H3 v{__version__}',
         item(family,ref if mode=='REF2VA' else frame),
         item('Vision writer',writer_name or core.OFF),item('Latent',detail)))+'</small>'
 
@@ -78,6 +80,7 @@ TIPS=['For T2VA, I2VA, FL2VA and L2VA.','For multiple image, video or audio refe
 
 def refresh(show_all,*current):
     try:
+        current=[item or old for item,old in zip(current,defaults())]
         result=core.choices(runtime.inventory(True,current,show_all)[0],current)
         updates=[gr.update(choices=c,value=v,info=TIPS[i]+" • "+sources.location(i,v)) for i,(c,v) in enumerate(result)]
         return updates+['Refreshed all H3 model lists, including the latent upscaler.']
@@ -95,6 +98,7 @@ def save(*values):
             payload=dict(models=values,enhance=flags[0],low=flags[1])
         if len(values) not in (8,9):
             raise ValueError('Unexpected number of H3 fields.')
+        PROFILE.parent.mkdir(parents=True,exist_ok=True)
         with tempfile.NamedTemporaryFile(mode='w',encoding='utf8',dir=PROFILE.parent,delete=False) as f:
             tmp=Path(f.name)
             json.dump(payload,f,indent=2,ensure_ascii=False)
@@ -118,7 +122,7 @@ def restore(show_all):
         updates=[]
         missing=[]
         for i,(choices,value) in enumerate(core.choices(groups,saved)):
-            if saved[i] and saved[i] not in choices:
+            if saved[i] and storage.resolve_name(saved[i],choices) is None:
                 missing.append(core.LABELS[i]+' • '+saved[i])
                 value=core.OFF if i>=5 else None
             updates.append(gr.update(choices=choices,value=value,interactive=True,
@@ -163,6 +167,11 @@ def write(mode,seconds,direction,model,spoken_language,*inputs):
     return result or "",status
 
 
+def export_notice(enabled):
+    return ('MP4 · Prompt and settings visible in **Video Info**. Change in **Video export**.'
+            if enabled else 'MP4 · No generation details embedded.')
+
+
 def begin_video():
     return (secrets.token_hex(16),gr.update(visible=False),
             gr.update(visible=True,interactive=True,value='Interrupt'))
@@ -180,8 +189,8 @@ def end_video(ticket):
 
 
 def generate(*args):
-    enabled,ticket=args[-2:]
-    args=args[:-2]
+    embed,enabled,ticket=args[-3:]
+    args=args[:-3]
     if ERROR:
         return gr.update(),ERROR
     args=list(args)
@@ -196,7 +205,7 @@ def generate(*args):
             args[12]=True
         except ValueError as exc:
             return gr.update(),str(exc)
-    path,status=runtime.job(runtime.render,*args[:16],media,tuple(args[33:42]),*args[42:49],ticket=ticket,live_preview=enabled)
+    path,status=runtime.job(runtime.render,*args[:16],media,tuple(args[33:42]),*args[42:49],embed,ticket=ticket,live_preview=enabled)
     return path or gr.update(),status
 
 
@@ -289,6 +298,21 @@ def apply_draft(draft):
     if not draft.strip():
         return [gr.update() for _ in range(7)]
     return [draft,*editor.parse(draft)]
+
+
+def view_video(kind,video,legacy):
+    sheet,text,raw,state=info_panel.present(kind,video,legacy)
+    return sheet,text,raw,state,gr.update(interactive=bool(state)),gr.update(interactive=bool(text)),gr.update(interactive='seed' in state),gr.update(interactive=bool(raw))
+
+
+def send_video(state):
+    if not state:
+        raise gr.Error("Load an H3 clip with a prompt first.")
+    keys=('studio_mode','seed','steps','sampler','video_shift','audio_shift','short_edge',
+          'target_seconds','aspect','include_audio','auto_format','h264_crf','smooth','sharpen')
+    updates=[state[k] if k in state else gr.update() for k in keys]
+    return [editor.RAW,gr.update(visible=False),gr.update(visible=True,value=state['prompt']),
+            *editor.parse(state['prompt']),*updates]
 
 
 def tab():
@@ -404,7 +428,7 @@ def tab():
                         gr.Markdown('Check Hugging Face for recent official and community vision models. This sends public search terms only. Results may include future Qwen generations. No automatic downloads or upgrades.')
                         discover=gr.Button('Check for new Qwen models',elem_classes=['h3-tip-discover', 'h3-compact'])
                         results=gr.Textbox(label='Hugging Face results • unverified',interactive=False,lines=4)
-                    gr.Markdown('### H3 models\nChanges apply immediately to this session. Click **Remember models** to keep your selections after restarting. Forge’s Apply settings saves the FFmpeg path separately.')
+                    gr.Markdown('### H3 models\nChanges apply immediately to this session. Click **Remember models** to save your selections outside the extension in the Forge folder under `minimax-h3/`. Forge’s Apply settings saves the FFmpeg path separately.')
                     gr.Markdown('**Frame modes** use FL2VA for text, first, last or both frames. **REF2VA** needs its own checkpoint and matching Turbo. Both families share the encoder and VAEs. Only set up the modes you use.')
                     checkpoint_target=gr.Radio(['FL2VA','REF2VA'],value='FL2VA',label='Apply checkpoint thumbnail to',elem_classes=['h3-tip-checkpoint_target'])
                     checkpoint_pick=gr.Textbox(elem_id='h3neo_pick',interactive=True,show_label=False)
@@ -433,15 +457,15 @@ def tab():
                             models[i].do_not_save_to_config=True
                             models[i].input(path_hint(i,TIPS[i]),[models[i]],[models[i]],queue=False,show_progress='hidden')
                             gr.Button('📂 Folder',size='sm',min_width=0,scale=0,elem_classes=['h3-folder','h3-tip-folder']).click(opener(i),[models[i]],[folder_status],queue=False)
+                    enhance=gr.Checkbox(label='Enhanced Latent Upscale • tiled refinement',value=quality[0],elem_classes=['h3-tip-enhance'],
+                                        info='Optional detail pass after H3 latent 2×. Takes extra time. Click Remember models to keep this choice.')
+                    enhance.do_not_save_to_config=True
+                    low=gr.Checkbox(label='Lower VRAM for latent 2× • overlapping time windows',value=quality[1],elem_classes=['h3-tip-low'])
+                    low.do_not_save_to_config=True
+                    gr.Markdown('Both options require the H3 latent upscaler. A 512 px short edge becomes 1024 px. Leave **Forge frame upscaler** at **None** when using latent 2×.')
                     gr.Markdown('The optional writer is separate from the H3 encoder. For GGUF, put the weights and matching mmproj together in a writer subfolder and refresh. Windows x64 setup runs automatically on the first draft. The included download for the REF2VA Turbo LoRA uses 4 steps.')
                     profiles.panel(gr,models[7],catalog[7][1])
                     check_mode=gr.Radio(['FL2VA','REF2VA'],value='FL2VA',label='Check files for',elem_classes=['h3-tip-check_mode'])
-                    gr.Markdown('Toggle **Enhanced Latent Upscale** beside Generate video, then remember models here.')
-                    gr.Markdown('Remember models saves both latent checkboxes. Refinement requires a 2× latent model. Adds one diffusion step per window at denoise 0.20. Keeps generated audio.')
-                    low=gr.Checkbox(label='Lower VRAM for latent 2× • overlapping time windows',value=quality[1],elem_classes=['h3-tip-low'])
-                    low.do_not_save_to_config=True
-                    gr.Markdown('Choose an H3 3D model above to enable 2×. At a 512 px short edge, (off) saves 512 px and 2× saves 1024 px. FPS is independent.')
-                    gr.Markdown('Latent models · models/latent_upscale_models · Set Forge frame upscaler to None when using latent 2×.')
                     with gr.Row():
                         check_btn=gr.Button('✓ Check model files',size='sm',elem_classes=['h3-tip-check_btn', 'h3-compact'])
                         restore_btn=gr.Button('↶ Restore saved models',elem_id='h3neo_restore',size='sm',elem_classes=['h3-tip-restore','h3-compact'])
@@ -459,13 +483,10 @@ def tab():
                     with gr.Row():
                         up=gr.Dropdown(upscale.upscaler_names(),value=upscale.OFF,label='Forge frame upscaler',elem_classes=['h3-tip-up'])
                         scale=gr.Slider(1,4,value=2,step=.25,label='Upscale by',elem_classes=['h3-tip-scale'])
-                    crf=gr.Slider(1,30,value=10,step=1,label='H.264 quality · CRF (lower keeps more detail)',elem_classes=['h3-tip-crf'])
                     reserve=gr.Checkbox(label='Memory saver · reduce peak VRAM',value=True,elem_classes=['h3-tip-reserve'])
                     sparse=gr.Checkbox(label='Sparse attention · experimental speed option',value=False,elem_classes=['h3-tip-sparse'])
                     gr.Markdown('**⚡ Quick test** · 384–512 px, 5 seconds, no upscale. Leave Memory saver on if VRAM is tight.\n\n**✦ Detail** · Compare 640–768 px at the same seed. Try latent 2× separately. Sparse attention can change fine detail.')
             with gr.Column(scale=5):
-                enhance=gr.Checkbox(label='Enhanced Latent Upscale • tiled refinement',value=quality[0],elem_classes=['h3-tip-enhance'],info='Requires a latent 2× model. Adds a detail pass before decoding. Save with Remember models.')
-                enhance.do_not_save_to_config=True
                 go=gr.Button('Generate video',variant='primary',elem_id='h3neo_generate',interactive=not ERROR)
                 stop=gr.Button('Interrupt',variant='stop',elem_id='h3neo_interrupt',visible=False,interactive=True)
                 ticket=gr.State(value=None)
@@ -481,11 +502,17 @@ def tab():
                 with gr.Row():
                     seed=gr.Textbox(label='Seed • -1 for random',value='-1',elem_classes=['h3-tip-seed'])
                     audio=gr.Checkbox(label='Include generated audio',value=True,elem_classes=['h3-tip-audio'])
-                with gr.Accordion('Optional export copy',open=False):
+                with gr.Accordion('Video export',open=False):
+                    crf=gr.Slider(1,30,value=10,step=1,label='H.264 quality · CRF',elem_classes=['h3-tip-crf'],
+                                  info='Lower keeps more detail. Try 10 for quality or 16–18 for smaller files. Applies to every MP4.')
+                    embed=gr.Checkbox(label='Embed prompt and settings in MP4',value=True,elem_classes=['h3-tip-embed'],
+                                      info='Anyone with the file can read these details. Turn off before rendering a private prompt.')
+                    gr.Markdown('**Final video**')
                     smooth=gr.Checkbox(label='Smoother motion · 48 FPS',info='Adds estimated frames between the originals. Slow on CPU and may cause ghosting around fast movement.',value=False,elem_classes=['h3-tip-smooth'])
                     sharpen=gr.Checkbox(label='Mild edge sharpening',info='Makes outlines look crisper by increasing contrast along edges. Leave off if you see grain or bright halos.',value=False,elem_classes=['h3-tip-sharpen'])
-                    gr.Markdown('ⓘ These effects create a separate MP4. Your original 24 FPS video stays untouched.')
-                gr.Markdown('Forge video directory · default outputs/videos · MP4 and JSON')
+                    gr.Markdown('One MP4 per render. Choose 48 FPS for interpolated motion or leave it off for native 24 FPS.')
+                privacy=gr.Markdown(export_notice(True))
+                embed.change(export_notice,[embed],[privacy],queue=False,show_progress='hidden')
                 with gr.Accordion('Prompt details • optional',open=False):
                     formatted=gr.Textbox(label='H3 prompt preview • read only',lines=3,interactive=False)
                     auto=gr.Checkbox(label='Automatically format all-in-one prompts',value=True,elem_classes=['h3-tip-auto'])
@@ -495,7 +522,7 @@ def tab():
         mode.change(change_mode,[mode],inputs[:2]+[refs,hint],queue=False)
         checkpoint_pick.change(choose_checkpoint,[checkpoint_pick,checkpoint_target,show_all]+models,models[:2]+[connection],queue=False)
         mode.change(lambda m: gr.update(visible=m=='REF2VA'),[mode],[ref_fields],queue=False)
-        style.change(switch_editor,[style,mode,prompt]+parts,[prompt,separate,ref_fields]+parts,queue=False)
+        style.input(switch_editor,[style,mode,prompt]+parts,[prompt,separate,ref_fields]+parts,queue=False)
         seconds.change(core.timing,[seconds],[timing],queue=False)
         unlock.change(recommendations,[unlock],[hardware,pick],queue=False)
         scan.click(recommendations,[unlock],[hardware,pick],queue=False)
@@ -525,10 +552,37 @@ def tab():
         inspect_btn.click(preview.poll,[ticket,seen],[live,motion,seen],queue=False,show_progress="hidden")
         stop.click(stop_video,[ticket],[stop],queue=False,show_progress='hidden')
         started=go.click(begin_video,[],[ticket,go,stop],queue=False,show_progress='hidden')
-        rendered=started.then(generate,[mode,prompt,aspect,short,seconds,seed,steps,vs,aus,strength,sampler,audio,auto,up,scale,sparse]+inputs+models+[low,crf,reserve,smooth,sharpen,enhance,adapters,style]+parts+[enabled,ticket],[video,status])
+        rendered=started.then(generate,[mode,prompt,aspect,short,seconds,seed,steps,vs,aus,strength,sampler,audio,auto,up,scale,sparse]+inputs+models+[low,crf,reserve,smooth,sharpen,enhance,adapters,style]+parts+[embed,enabled,ticket],[video,status])
         rendered.then(lambda: ("",None),[],[motion,seen],queue=False,show_progress="hidden")
         rendered.then(end_video,[ticket],[ticket,go,stop],queue=False,show_progress='hidden')
-    return [(ui,'MiniMax H3','h3neo')]
+    with gr.Blocks(analytics_enabled=False) as details:
+        with gr.Row(elem_id="h3neo_info"):
+            with gr.Column(scale=1,min_width=310):
+                source_kind=gr.Radio(["Video","Legacy JSON"],value="Video",show_label=False,container=False)
+                clip=gr.Video(label="Source",sources=["upload"],format=None,interactive=True,elem_id="h3neo_source")
+                old=gr.File(label="Older H3 settings",file_types=[".json"],type="filepath",visible=False)
+                gr.Markdown("Drop the original MP4 here to play it and inspect its settings. For older renders, choose **Legacy JSON**.")
+            with gr.Column(scale=1,min_width=310):
+                state=gr.State(None)
+                report=gr.HTML(info_panel.panel("Drop a video to see the prompt and generation settings.","",{}),elem_id="h3neo_sheet")
+                with gr.Row(elem_id="h3neo_actions"):
+                    send=gr.Button("Send to MiniMax H3",interactive=False,min_width=146,elem_id="h3neo_send")
+                    copy_prompt=gr.Button("Copy prompt",interactive=False,min_width=105,elem_id="h3neo_copy_prompt")
+                    copy_seed=gr.Button("Copy seed",interactive=False,min_width=95,elem_id="h3neo_copy_seed")
+                    copy_settings=gr.Button("Copy settings",interactive=False,min_width=110,elem_id="h3neo_copy_settings")
+                gr.Markdown("**Send** replaces the prompt and supported video settings. Check your models, LoRAs and reference media before generating.")
+                with gr.Accordion("Original prompt and raw metadata", open=False):
+                    scene=gr.Textbox(label="Prompt or video comment",lines=4,interactive=False,show_copy_button=True,elem_id="h3neo_original")
+                    values=gr.Textbox(label="Settings and tags",lines=7,interactive=False,show_copy_button=True,elem_id="h3neo_tags")
+        source_kind.change(lambda k:(gr.update(visible=k=="Video"),gr.update(visible=k=="Legacy JSON")),
+                           [source_kind],[clip,old],queue=False)
+        for source in (source_kind,clip,old):
+            source.change(view_video,[source_kind,clip,old],[report,scene,values,state,send,copy_prompt,copy_seed,copy_settings],
+                          queue=False,show_progress="hidden")
+        sent=send.click(send_video,[state],[style,separate,prompt]+parts+[mode,seed,steps,sampler,vs,aus,short,
+                        seconds,aspect,audio,auto,crf,smooth,sharpen],queue=False,show_progress="hidden")
+        sent.then(lambda:None,[],[],js="() => { window.h3neoShowVideoTab?.(); return []; }",queue=False,show_progress="hidden")
+    return [(ui,'MiniMax H3','h3neo'),(details,'Video Info','h3neo_video_info')]
 
 
 script_callbacks.on_ui_settings(settings)

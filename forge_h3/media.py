@@ -1,3 +1,5 @@
+# Modified for Beta 4 to filter and encode one final video.
+# Modified for Beta 3 to embed MP4 generation settings during encoding.
 # Modified 2026-12-15 for selectable H.264 CRF.
 """Atomic local exports using the system's FFmpeg or the one imageio-ffmpeg brings (see install.py).
 
@@ -200,12 +202,15 @@ def _scratch_folder(parent, prefix):
         shutil.rmtree(folder, ignore_errors=True)
 
 
-def export_video(frames, audio, output, *, ffmpeg="", infotext="", cancelled=lambda: False, transform=None, crf=18):
+def export_video(frames, audio, output, *, ffmpeg="", infotext="", cancelled=lambda: False, transform=None, crf=18, metadata=None,
+                 smooth=False, sharpen=False, progress=None):
     """frames: [T, H, W, 3] uint8 or PIL images; audio: [channels, samples] at 32 kHz, cut or padded to the clip's
     length, or None; transform: a function applied to each frame on its way to FFmpeg (an upscaler), which must give
     every frame the same even size."""
     array = frame_array(frames)
     count = len(array)
+    output_count = 2*count-1 if smooth else count
+    output_fps = 48 if smooth else FPS
     first = np.ascontiguousarray(transform(array[0])) if transform else array[0]
     height, width = first.shape[:2]
     if first.shape[-1] != 3 or height % 2 or width % 2:
@@ -220,13 +225,28 @@ def export_video(frames, audio, output, *, ffmpeg="", infotext="", cancelled=lam
                    "-i", "pipe:0"]
         if audio is not None:
             _write_wave(audio, scratch / "audio.wav", round(count / FPS * SAMPLE_RATE))
-            command += ["-i", str(scratch / "audio.wav"), "-map", "0:v:0", "-map", "1:a:0",
-                        "-c:a", "aac", "-b:a", "192k"]
+            command += ["-i", str(scratch / "audio.wav")]
+        if metadata is not None:
+            from h3neo_studio.video_info import metadata_args
+            info = dict(metadata, width=width, height=height, frames=output_count, fps=output_fps,
+                        interpolation="FFmpeg minterpolate" if smooth else None, sharpen=bool(sharpen),
+                        include_audio=audio is not None, h264_crf=int(crf))
+            command += metadata_args(scratch, info, 2 if audio is not None else 1)
+        else:
+            command += ["-map_metadata", "-1"]
+            if infotext:
+                command += ["-metadata", "comment=" + infotext]
+        command += ["-map", "0:v:0"]
+        if audio is not None:
+            command += ["-map", "1:a:0", "-c:a", "aac", "-b:a", "192k"]
         else:
             command += ["-an"]
-        command += ["-frames:v", str(count), "-c:v", "libx264", "-crf", str(int(crf)),
-                    "-pix_fmt", "yuv420p", "-movflags", "+faststart",
-                    "-metadata", "comment=" + infotext, str(encoded)]
+        if smooth or sharpen:
+            from h3neo_studio.output import filters
+            command += ["-vf", filters(count, smooth, sharpen)]
+        # EOF (or the interpolation trim) bounds the frames. Let AAC drain fully.
+        command += ["-c:v", "libx264", "-crf", str(int(crf)),
+                    "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(encoded)]
         errors = scratch / "ffmpeg.log"
         try:
             with open(errors, "wb") as log:
@@ -241,6 +261,8 @@ def export_video(frames, audio, output, *, ffmpeg="", infotext="", cancelled=lam
                             if frame.shape != first.shape:
                                 raise H3Error("H3 frames must have equal, even dimensions.")
                         process.stdin.write((first if n == 0 else frame).tobytes())
+                        if progress and (smooth or transform) and (n % 4 == 0 or n+1 == count):
+                            progress(f"Encoding MP4 | {output_fps} FPS | source frame {n+1}/{count}")
                     process.stdin.close()
                     process.wait(timeout=600)
                 except BaseException:

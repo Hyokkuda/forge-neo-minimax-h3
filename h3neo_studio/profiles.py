@@ -7,7 +7,8 @@ from pathlib import Path
 import tempfile
 from . import core
 
-STORE=Path(__file__).resolve().parents[1]/'writer-presets'
+from .storage import writer_folder
+STORE=writer_folder('writer-presets',('.json',))
 FIELDS={
  'temperature':('Temperature · 0 for greedy',0,2,.05),
  'top_p':('Top P',.01,1,.01),'top_k':('Top K · 0 disables',0,200,1),

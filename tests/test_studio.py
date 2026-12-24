@@ -108,7 +108,9 @@ class Studio(unittest.TestCase):
         modules=NS(paths_internal=NS(models_path="."),shared=NS(),script_callbacks=NS(on_ui_settings=lambda f:None,on_ui_tabs=callbacks.append))
         with patch.dict(sys.modules,{'gradio':gr,'modules':modules}),patch.object(compat,'check',return_value=['test']),patch.object(compat,'report',return_value='test'),patch.object(runtime,'inventory',return_value=([[]]*9,{})):
             env=runpy.run_path('scripts/h3neo_tab.py')
-            self.assertEqual(callbacks[0]()[0][1],'MiniMax H3')
+            tabs=callbacks[0]()
+            self.assertEqual([t[1] for t in tabs],['MiniMax H3','Video Info'])
+            self.assertEqual(len(events['view_video'][1]),8)
             for mode in core.MODES:
                 self.assertEqual(len(env['change_mode'](mode)),len(events['change_mode'][1]))
             key,go,stop=env['begin_video']()
@@ -120,7 +122,7 @@ class Studio(unittest.TestCase):
             self.assertTrue(go['visible'])
             self.assertFalse(stop['visible'])
             args=events['generate'][0]
-            self.assertEqual(len(args),58)
+            self.assertEqual(len(args),59)
             for index in range(1,4):
                 incoming,outgoing=events[f'send_audio_{index}']
                 self.assertEqual(incoming[1:],args[18:33])
@@ -132,9 +134,11 @@ class Studio(unittest.TestCase):
             with patch.object(runtime,'job',return_value=('a.mp4','ok')) as execute:
                 env['generate'].__globals__['ERROR']=''
                 args[0]='FL2VA'
+                args[-3]=False
                 env['generate'](*args)
-                self.assertEqual(execute.call_args.args[-9],(*args[16:18],[],[],[]))
-                self.assertEqual(len(execute.call_args.args[-8]),9)
+                self.assertIs(execute.call_args.args[-1],False)
+                self.assertEqual(execute.call_args.args[-10],(*args[16:18],[],[],[]))
+                self.assertEqual(len(execute.call_args.args[-9]),9)
 
             with tempfile.TemporaryDirectory() as tmp:
                 profile=Path(tmp)/'models.local.json'

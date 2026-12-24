@@ -1,3 +1,5 @@
+# Modified for Beta 4 to export only the selected result.
+# Modified for Beta 3 to replace video sidecars with optional MP4 metadata.
 # Modified 2026-12-15 for H3 Studio 0.1.9 tiled video refinement.
 # Modified 2026-12-15 for H3 Studio 0.1.7 memory and progress controls.
 # Modified 2026-12-15 for H3 Studio sampling diagnostics and memory reserve.
@@ -8,7 +10,6 @@ Forge loads the model (native/patches.py registers it), samples and decodes as u
 Frames control into H3's length, give the sampler the packed video+audio noise, and write the MP4 with sound.
 """
 
-import json
 from fractions import Fraction
 from pathlib import Path
 
@@ -947,36 +948,32 @@ def _write_video(p, processed, request, generation):
         frames = generation.frames.clamp(0, 1).mul(255).round().to(torch.uint8).permute(0, 2, 3, 1).contiguous().numpy()
     soundtrack = getattr(p, "h3_soundtrack", None)
     audio = (generation.waveform if soundtrack is None else soundtrack) if request.include_audio else None
-    infotext = processed.infotexts[0] if processed.infotexts else processed.info
+    from h3neo_studio.video_info import generation_info
+    metadata = generation_info(p, request, generation, audio)
     target = video_target(p, generation.seed)
-    if getattr(p, "studio_mark", None):
-        p.studio_mark("Encoding MP4")
-    output = export_video(frames, audio, target, ffmpeg=getattr(shared.opts, "h3_ffmpeg_path", ""), infotext=infotext, crf=p.studio_crf,
-                          cancelled=lambda: shared.state.interrupted)
-    sidecar = dict(prompt=p.prompt, negative_prompt=p.negative_prompt, seed=generation.seed, width=request.width,
-                   height=request.height, frames=request.frames, fps=FPS, steps=p.steps, sampler=p.sampler_name,
-                   scheduler=p.scheduler, cfg=p.cfg_scale, include_audio=audio is not None,
-                   first_frame=request.first_frame, last_frame=request.last_frame, mode=request.mode,
-                   references=request.references, infotext=infotext)
-    sidecar['enhanced_refinement']=getattr(p,'studio_report',None) or None
-    sidecar.update(h264_crf=p.studio_crf,studio_mode=p.studio_mode, checkpoint=Path(p.studio_checkpoint.filename).name, modules=[Path(x).name for x in p.studio_modules], video_shift=p.distilled_cfg_scale, audio_shift=request.audio_shift)
-    if getattr(generation,"studio_latent",None):
-        model_path,chunked=generation.studio_latent
-        sidecar.update(latent_upscaler=Path(model_path).name,latent_scale=2,temporal_chunking=chunked,
-                       base_width=request.width,base_height=request.height,width=frames.shape[2],height=frames.shape[1])
-    Path(output).with_suffix(".json").write_text(json.dumps(sidecar, indent=2), encoding="utf-8")
+    mark = getattr(p, "studio_mark", None)
+    if mark:
+        mark("Encoding MP4")
+    chosen = getattr(p, "h3_upscale", None)
+    transform = None
+    smooth = getattr(p, "studio_smooth", False)
+    sharpen = getattr(p, "studio_sharpen", False)
+    suffix = ""
+    if chosen:
+        upscale_module.free_vram()
+        transform = upscale_module.frame_function(chosen)
+        suffix += "-upscaled"
+        if metadata is not None:
+            metadata = dict(metadata, frame_upscaler=chosen["upscaler"], upscale_by=chosen["scale"])
+    suffix += ("-48fps" if smooth else "") + ("-sharp" if sharpen else "")
+    target = target.with_name(target.stem + suffix + ".mp4")
+    output = export_video(frames, audio, target, ffmpeg=getattr(shared.opts, "h3_ffmpeg_path", ""),
+                          metadata=metadata, crf=p.studio_crf, transform=transform, smooth=smooth,
+                          sharpen=sharpen, progress=mark, cancelled=lambda: shared.state.interrupted)
     processed.video_path = output
     processed.comments += f"H3 video saved to {output}\n"
-    chosen = getattr(p, "h3_upscale", None)
-    if chosen:
-        # the original stays; the upscaled copy is the result the UI shows
-        upscale_module.free_vram()
-        larger = export_video(frames, audio, Path(output).with_name(Path(output).stem + "-upscaled.mp4"),
-                              ffmpeg=getattr(shared.opts, "h3_ffmpeg_path", ""), infotext=infotext, crf=p.studio_crf,
-                              cancelled=lambda: shared.state.interrupted,
-                              transform=upscale_module.frame_function(chosen))
-        processed.video_path = larger
-        processed.comments += f"H3 upscaled video saved to {larger}\n"
+    if getattr(p, "studio_mode", None):
+        return  # No extra diagnostic videos for Studio renders.
     for n, control in enumerate(getattr(p, "h3_controls", [])):
         if not control.preprocessor or control.frames is None:
             continue

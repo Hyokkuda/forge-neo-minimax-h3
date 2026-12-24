@@ -24,7 +24,13 @@ Use a compatible H3 encoder such as INT4 or INT8 ConvRot. NVFP4 AWQ encoders are
 
 ## Saved models
 
-In **Settings → MiniMax H3**, use **Remember models** to save and verify all nine selections in `models.local.json`. Keep this private file when updating. Forge's **Apply settings** handles general settings separately.
+In **Settings → MiniMax H3**, use **Remember models** to save and verify all nine selections in `models.local.json`. The file lives in `minimax-h3/` beside the Forge `extensions/` folder. Forge's **Apply settings** handles general settings separately.
+
+**First upgrade to Beta 4** · Close Forge, back up your old extension and merge the new files into that same folder. Launch Forge once with the old settings still present. H3 copies missing profiles into the private folder. It leaves existing profiles and the original files alone. Check all nine slots and click **Remember models** after making corrections.
+
+This also preserves `breeze.local.json`, `gguf.local.json`, `writer-context/` and `writer-presets/`. Keep the entire new folder private. Back it up if moving Forge to another drive. Model weights stay where they are. A cached GGUF runtime in `tools/h3-runtime/` still belongs to the extension.
+
+**Restoring a backup** · With Forge closed, back up the current private folder first. Copy your saved `models.local.json` into that folder and restart. If the old file is gone and you have no backup, select your models again once. H3 checks exact names first, then normalized paths and unique filenames. It leaves ambiguous matches for you to choose.
 
 H3 reapplies the saved selections when the panel loads. To discard unsaved edits, click **Restore saved models**. If a saved name is missing, check its folder, click **Refresh model lists**, then restore again before saving.
 
@@ -62,13 +68,13 @@ The optional writer can launch [llama-server](https://github.com/ggml-org/llama.
 
 **Optional TextGen character** · Open the instructions folder and put a trusted character file there as assistant.yaml. Choose the mode, load the draft, review it and save. The importer ignores greetings and adapts the MiniMax assistant's chat preamble. Forge adds its own alignment. Long character contexts can crowd out images or instructions. Try 32768 or more on a supported GGUF if needed. Restore default draft and save for a shorter vision-aware version. Keep writer-context, writer-presets and gguf.local.json private.
 
-**Render checks** · The refinement checkbox beside Generate video needs a selected 2× model. Check the summary for 2× + refinement before rendering. Save with Remember models. While testing motion, keep the original FPS and compare at a fixed seed. If the meter stays on Ready, check that javascript/h3neo_progress.js is present and hard-refresh the browser.
+**Render checks** · The refinement checkbox under **Settings → MiniMax H3** needs a selected 2× model. Check the summary for 2× + refinement before rendering. Save with Remember models. While testing motion, keep the original FPS and compare at a fixed seed. If the meter stays on Ready, check that javascript/h3neo_progress.js is present and hard-refresh the browser.
 
 ### Optional local writer
 
 Place a complete Qwen3-VL-2B-Instruct or 4B-Instruct Transformers snapshot with its processor, tokenizer, configuration and safetensors under models/MiniMax-H3/writer/YourModelName. Refresh and select it in H3 settings. This feature uses Forge's installed Transformers package and requires a native loader for the chosen vision architecture. It reads still images and direction only. It defaults to greedy decoding and unloads the writer after drafting. Review the result before replacing the main prompt. See [GGUF writers](#gguf-writers) for the optional llama.cpp runtime. Manual prompts work independently.
 
-**Vision writer → Instructions and new models** lets you edit the system prompt for each mode. Save before switching. To revert, restore the default draft and save. Keep the local `writer-context` folder and `models.local.json` when updating. Folder buttons open directories on the Forge machine. The location hints use its configured model root.
+**Vision writer → Instructions and new models** lets you edit the system prompt for each mode. Save before switching. To revert, restore the default draft and save. Your instructions live under `minimax-h3/writer-context/` in the Forge folder. Folder buttons open directories on the Forge machine. The location hints use its configured model root.
 
 The manual Hugging Face check searches recent vision listings. Results are unverified and may miss models with different tags. Community “uncensored” labels are publisher descriptions. Experimental Qwen families require compatible installed Transformers, processor files and unquantized SafeTensors. No remote model code or automatic package upgrades. Avoid upgrading Forge dependencies just to try a writer.
 
@@ -104,10 +110,25 @@ For a quick test, use a five-second clip with a 384–512 px short edge. Start w
 | Enlarge before decoding | Select the H3 3D latent upscaler. Set **Forge frame upscaler** to **None**. A 768 px short edge becomes 1536 px. |
 | Recover fine detail | Enable **Enhanced Latent Upscale**. Look for **Refining tiles** after enlargement. The additional diffusion pass takes more time. |
 | Reduce memory use | Enable **Memory saver** for sampling. **Lower VRAM for latent 2×** splits enlargement into overlapping time windows. Motion near a boundary can change. |
-| Compare motion | Enable **Smoother motion** for a 48 FPS copy. FFmpeg estimates intermediate frames on the CPU. Check lips and hands against the original 24 FPS clip. |
-| Emphasize outlines | **Mild edge sharpening** adds local contrast in a separate copy. It can make grain or halos more visible. |
+| Compare motion | Enable **Smoother motion** for a single 48 FPS video. FFmpeg estimates intermediate frames on the CPU. Leave it off for 24 FPS if you see ghosting around lips and hands. |
+| Emphasize outlines | **Mild edge sharpening** adds local contrast in the same MP4. It can make grain or halos more visible. |
 
 **Remember models** also saves the two latent checkboxes. If upgrading from v0.1.19 or earlier, check both choices and save once. Back up your profile before downgrading.
+
+## Video Info
+
+1. In the **MiniMax H3** tab, open **Video export** below the result. Set **H.264 quality · CRF** there. Lower values keep more detail and usually produce larger files. Start with 10 or try 16–18 for smaller files.
+2. **Embed prompt and settings in MP4** is on by default. Turn it off before rendering if you want to share the video without its prompt and generation settings. Both choices keep the video folder free of new JSON files.
+3. Open the **Video Info** tab beside **MiniMax H3** and drop in a single MP4. Play the video on the left and inspect the highlighted prompt fields and settings on the right. Use **Copy prompt**, **Copy seed** or **Copy settings**. Expand **Original prompt and raw metadata** for the full text.
+4. **Send to MiniMax H3** replaces the current prompt in **All in one**. Where available, it restores mode, seed, target seconds, aspect, short edge, steps, sampler, shifts, audio, automatic formatting, CRF, FPS and sharpening. Check your models, LoRAs, upscalers and reference inputs before you render. Your metadata privacy preference stays as you set it.
+
+H3 stores a JSON object in the MP4 comment. It includes your prompt, the formatted render prompt with LoRA tags, model names, seed, mode, sampling settings and export details. Input images, video and voice samples, writer context and local model directories are excluded. Anything you type into the prompt itself is included. One render saves a single MP4 at the selected frame rate.
+
+**This is a record of the settings.** Recreating a shot can still require the same models and reference media. Dropping a file does not apply any settings or run a workflow.
+
+**Older Forge H3 clips** · Start with the MP4 in **Video**. If the embedded comment contains the Forge H3 settings line, the reader separates the prompt, LoRAs and generation settings. **Size**, **Frame rate** and **Frames** describe the exported MP4 when available. **Base size**, **Generated FPS** and **Generated frames** refer to the H3 render before postprocessing. **Equivalent seconds** is a slider value that gives the same H3 frame count. Several values can work. Check models and LoRAs manually. Old Forge module labels may reflect the image tab, so they remain in the original tags.
+
+**Other files** · The reader also displays plain comments and supported MP4 text tags, including some embedded prompt or workflow data from other tools. Select **Legacy JSON** to drop in an older H3 settings file. The extension leaves those files alone. If an editor or sharing site stripped the tags, try the original MP4. The reader limits metadata to 2 MiB.
 
 ## Troubleshooting
 

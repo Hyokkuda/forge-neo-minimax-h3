@@ -6,13 +6,21 @@ So, here’s **MiniMax H3**! You get a video tab right beside your usual Forge t
 
 **You don’t need ComfyUI for MiniMax H3 anymore!**
 
-**[v0.2.0-beta](https://github.com/Hyokkuda/forge-neo-minimax-h3/releases/tag/v0.2.0-beta)** · [Install](#install) · [Choose models](#choose-models) · [First render](#first-render) · [User guide](docs/GUIDE.md) · [Release notes](RELEASE.md)
+**[v0.4.1-beta](https://github.com/Hyokkuda/forge-neo-minimax-h3/releases)** · [Install](#install) · [Choose models](#choose-models) · [First render](#first-render) · [User guide](docs/GUIDE.md) · [Release notes](RELEASE.md)
 
-### What’s new in v0.2.0-beta?
+### What’s new since v0.2.0-beta?
 
-Stuck at **Ready · 0:00** while the console keeps moving? The missing progress script is back. The preview fills more of the panel, and **Enhanced Latent Upscale** is beside **Generate video** so you can check it before a long render.
+**0.4.1** · Video Info can now read older H3 MP4s that stored the settings at the end of the prompt. Drop the MP4 into **Video** as usual. If the settings were saved separately, choose **Legacy JSON**.
 
-The writer now supports [local GGUF models](docs/GUIDE.md#gguf-writers) and keeps explicitly tagged dialogue intact. If you already use v0.1.28, the dialogue fix is the new part. [Read the fixes and update steps](RELEASE.md) · [GitHub Releases](https://github.com/Hyokkuda/forge-neo-minimax-h3/releases)
+**One render, one MP4.** Pick 48 FPS and you’ll get the 48 FPS video. Leave it off and you’ll get 24 FPS. Sharpening and frame upscaling go into that same file.
+
+**Video Info** now works a lot like PNG Info. Play your clip on the left, check the prompt and settings on the right, then copy the seed or send the shot back to **MiniMax H3**. You’ll still need your models and reference files.
+
+**Still on Beta 2?** You can go straight to v0.4.1-beta. Keep your existing extension folder for the first launch so H3 can import your saved selections. See [Saved models](docs/GUIDE.md#saved-models).
+
+**Sharing a clip?** Anyone who gets the original file can read its embedded prompt. Turn off **Video export → Embed prompt and settings in MP4** before rendering to leave those details out.
+
+[Video Info guide](docs/GUIDE.md#video-info) · [Release notes](RELEASE.md) · [GitHub Releases](https://github.com/Hyokkuda/forge-neo-minimax-h3/releases)
 
 ## 🎬 Wanna see how it works?
 
@@ -30,7 +38,7 @@ Turn the sound on for the last five seconds. That’s Aubera asking, “Are you 
 
 I sped up the generation part because I figured nobody wanted to sit here with me for **9 minutes and 38 seconds**. The whole demo is 25 seconds, and the finished clip plays at normal speed.
 
-On my **RTX 3090 with 24 GB of VRAM**, a similar five-second clip usually takes **5–6 minutes**, including enhanced latent upscaling and the 48 FPS copy. I was recording my screen during this one. Your results will depend on your hardware, models, resolution, and whatever else is keeping your GPU busy.
+On my **RTX 3090 with 24 GB of VRAM**, a similar five-second clip usually takes **5–6 minutes**, including enhanced latent upscaling and 48 FPS interpolation. I was recording my screen during this one. Your results will depend on your hardware, models, resolution, and whatever else is keeping your GPU busy.
 
 📷 [View the full interface screenshot](docs/demo/result.webp)
 
@@ -92,7 +100,7 @@ Restart Forge Neo and you’re good to go.
 
 ### Updating
 
-If you have already used GGUF, keep `tools/h3-runtime/` to avoid downloading it again. Keep your `models.local.json`, `breeze.local.json`, `gguf.local.json`, `writer-presets/` and `writer-context/` when updating manually. Restart Forge Neo and press **Ctrl + F5** in your browser to refresh the interface.
+Close Forge Neo and back up the old extension. Merge the new files into the existing folder, restart Forge and press **Ctrl + F5**. Check **Settings → MiniMax H3 → Restore saved models** before saving. H3 imports your previous profile, Breeze choice, GGUF links, writer presets and context into `minimax-h3/` beside Forge’s `extensions/` folder. Keep `tools/h3-runtime/` in the extension to avoid downloading the GGUF runtime again.
 
 ## 🖥️ What I'm running
 
@@ -174,7 +182,7 @@ A recognizable H3 filename can work outside those subfolders too. If you renamed
 ### Save yourself a few clicks next time
 
 1. Click **Refresh model lists**.
-2. Pick your models and choose **Lower VRAM for latent 2×** if needed. On the video tab, set **Enhanced Latent Upscale** beside **Generate video**, then return to H3 settings.
+2. Pick your models. If you use the H3 latent upscaler, set **Enhanced Latent Upscale** and **Lower VRAM for latent 2×** directly below it.
 3. Click **Check model files**, then **Remember models**.
 
 H3 reloads those choices when the interface opens. Check the little summary above the video controls before starting a render.
@@ -220,7 +228,7 @@ Let’s make sure everything works before asking your GPU for a ten-second maste
 >
 > H3 works in groups of frames. With the slider at 5, you’ll get 124 frames at 24 FPS, or about 5.17 seconds.
 
-**Generate video** turns into **Interrupt** while it’s working. When you’re done, check **Render status** for the exact path. Forge saves the MP4 and a JSON file with your generation settings in its video output folder.
+**Generate video** turns into **Interrupt** while it’s working. When you’re done, check **Render status** for the exact path. Forge saves an MP4 in its video output folder. By default, that MP4 carries its own generation settings.
 
 ## 🧠 Vision Prompt Writer
 
@@ -305,9 +313,11 @@ A few other options worth knowing about if you’re getting close to your VRAM l
 
 ## 🎞️ What do the export options do?
 
-Both save a second MP4. You get to keep the original 24 FPS video either way.
+Open **Video export** below the result. **H.264 quality · CRF** applies to every MP4. Try 10 for high detail or 16–18 for smaller files. You can also switch off embedded details here.
 
-- **Smoother motion · 48 FPS** uses FFmpeg to estimate the frames in between. Look closely at hands and lips when someone talks. If they look smeared, compare the same moment in the original.
+You get **one MP4** with your chosen effects. Existing videos stay untouched.
+
+- **Smoother motion · 48 FPS** uses FFmpeg to estimate the frames in between. Look closely at hands and lips when someone talks. If they look smeared, try another render at 24 FPS with the same seed.
 - **Mild edge sharpening** adds contrast along outlines. It can help with slightly soft edges, but it can also make grain more obvious or leave a bright line around things.
 
 ## Recreate Aubera’s FL2VA setup
@@ -372,7 +382,7 @@ I always check that the line made it into the draft before clicking **Use draft 
 
 That green bar at 100%? The writer finished its job. We still have to click **Generate video** to make the actual video.
 
-![Ready to render with motion preview and 48 FPS copy selected](docs/demo/ready.webp)
+![Ready to render with motion preview and 48 FPS selected](docs/demo/ready.webp)
 
 </details>
 
@@ -391,11 +401,11 @@ Try **Refresh model lists**, then **Show all Forge models**. Check the folders a
 
 ### Everything went blank after a restart
 
-Click **Restore saved models** before you save anything else. Check that `models.local.json` is still in the extension folder.
+Click **Restore saved models** before you save anything else. Check for `minimax-h3/models.local.json` in the Forge folder. [Restoring a backup](docs/GUIDE.md#saved-models)
 
 ### Why does it get blurry when she talks?
 
-Compare the original 24 FPS clip with the 48 FPS copy first. If only the copy looks off, leave interpolation off next time. If both are soft, check that you’ve selected the H3 latent upscaler, enabled **Enhanced Latent Upscale**, and seen **Refining tiles** during the render.
+Turn off **Smoother motion** and try a 24 FPS render at the same seed. If that still looks soft, check that you’ve selected the H3 latent upscaler, enabled **Enhanced Latent Upscale**, and seen **Refining tiles** during the render.
 
 ### I'm out of VRAM
 

@@ -202,7 +202,8 @@ def send(clip, *refs, target=None):
         return (*updates, str(exc))
 
 
-PREFERENCE = Path(__file__).resolve().parents[1]/'breeze.local.json'
+from .storage import private
+PREFERENCE = private('breeze.local.json')
 
 
 def preferred():
@@ -219,6 +220,7 @@ def remember_voice(choice):
     if choice not in (AUTO, *BUILDS):
         return 'Choose an available Breeze model.'
     try:
+        PREFERENCE.parent.mkdir(parents=True,exist_ok=True)
         with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=PREFERENCE.parent,
                                          delete=False) as tmp:
             json.dump(choice, tmp)

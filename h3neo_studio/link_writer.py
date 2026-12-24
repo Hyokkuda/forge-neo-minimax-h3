@@ -27,6 +27,7 @@ def main():
             continue
         data['pairs']=[p for p in data.get('pairs',[]) if Path(p['model'])!=model]
         data['pairs'].append(dict(model=str(model),projector=str(proj)))
+        CONFIG.parent.mkdir(parents=True,exist_ok=True)
         tmp=CONFIG.with_suffix('.tmp')
         tmp.write_text(json.dumps(data,indent=2),encoding='utf8')
         os.replace(tmp,CONFIG)

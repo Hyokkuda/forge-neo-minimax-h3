@@ -7,7 +7,8 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from . import core, catalog, editor
 
-CONTEXT=Path(__file__).resolve().parents[1]/'writer-context'
+from .storage import writer_folder
+CONTEXT=writer_folder('writer-context',('.txt','.yaml','.yml'))
 GIB=1024**3
 # Conservative single-GPU estimates for FP16 and short requests, not minimums.
 WRITERS=[

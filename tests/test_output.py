@@ -1,7 +1,7 @@
 import unittest
 from types import SimpleNamespace
 from pathlib import Path
-from h3neo_studio.output import folder,finish
+from h3neo_studio.output import folder,filters
 
 class OutputTest(unittest.TestCase):
     def test_destination(self):
@@ -13,4 +13,4 @@ class OutputTest(unittest.TestCase):
         self.assertEqual(folder(opts,'root'),Path('custom').resolve())
 
     def test_original_only(self):
-        self.assertEqual(finish('original.mp4',124,False,False,10,None,None,None),'original.mp4')
+        self.assertEqual(filters(124,False,False),'')

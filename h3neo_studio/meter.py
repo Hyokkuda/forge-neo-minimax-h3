@@ -42,12 +42,12 @@ class Meter:
                 stage='Sampling'
                 fraction=(int(step[1])-1+unit)/self.steps
             elif export:
-                stage='Exporting copy'
+                stage='Encoding MP4'
                 fraction=int(export[1])/max(1,int(export[2]))
             else:
                 for prefix,label in [('Latent upscale','Latent enlargement'),('Encoding original','Encoding keyframes'),
                         ('Loading H3','Loading refinement model'),('Decoding','VAE decoding'),
-                        ('Encoding MP4','Encoding MP4'),('Finishing','Exporting copy')]:
+                        ('Encoding MP4','Encoding MP4'),('Finishing','Encoding MP4')]:
                     if message.startswith(prefix):
                         stage,fraction=label,None
                         break

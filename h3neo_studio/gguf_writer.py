@@ -13,7 +13,11 @@ import time
 import tempfile
 
 ROOT=Path(__file__).resolve().parents[1]
-CONFIG=ROOT/'gguf.local.json'
+if __package__:
+    from .storage import private
+else:  # Link-GGUF.cmd
+    from storage import private
+CONFIG=private('gguf.local.json')
 PART=re.compile(r'-(\d{5})-of-(\d{5})\.gguf$',re.I)
 
 def config():

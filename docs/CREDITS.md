@@ -50,3 +50,5 @@ The following list preserves the original project's acknowledgments. It includes
 ## Breeze TTS 2
 
 The voice worker adapts [Saganaki22/ComfyUI-Breeze-TTS-2 v1.4.8](https://github.com/Saganaki22/ComfyUI-Breeze-TTS-2). The model loader and generation calls draw on loader.py and nodes.py. We removed the ComfyUI casting and interrupt hooks from native.py and runtime.py, and added a separate Forge Python process, local model discovery and audio-slot transfer. int8.py and vendor/ retain the upstream code. See the [Apache 2.0 license](../h3neo_studio/breeze_engine/LICENSE) and individual source headers for BreezeBlue, Qwen, Sesame and Hugging Face credits. Weights are obtained separately from [drbaph](https://huggingface.co/drbaph/Breeze-TTS-2-comfyui). See [Breeze usage](BREEZE.md#credits-and-usage).
+
+The Video Info layout takes inspiration from [bluelovers’ PNG Info Beautify](https://github.com/bluelovers/sd-webui-pnginfo-beautify). The H3 panel uses its own MP4 reader, prompt formatting and controls.

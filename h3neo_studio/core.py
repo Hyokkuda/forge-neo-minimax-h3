@@ -98,6 +98,7 @@ def format_prompt(mode,text,n,auto):
 
 
 def choices(all_values,saved):
+    from .storage import resolve_name
     results=[]
     for i,items in enumerate(all_values):
         items=sorted(set(items),key=str.casefold)
@@ -105,8 +106,10 @@ def choices(all_values,saved):
             items=[x for x in items if not any(q in x.lower() for q in ('nvfp4','awq'))]
         if i>=5:
             items=[OFF]+[x for x in items if x!=OFF]
-        value=saved[i] if saved[i] in items else None
-        if not value:
+        value=resolve_name(saved[i],items)
+        if not value and saved[i]:
+            value=OFF if i>=5 else None
+        elif not value:
             hints=('fl2va','ref2va','int8','video','audio','turbo','','','')
             matches=[x for x in items if hints[i] and hints[i] in x.lower()
                      and any(t in x.lower() for t in ('minimax','mmh3','h3_'))

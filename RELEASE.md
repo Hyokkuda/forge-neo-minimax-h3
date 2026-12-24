@@ -1,3 +1,65 @@
+# Forge Neo MiniMax H3 v0.4.1-beta
+
+**December 24, 2026** · [Installation](README.md#install) · [Video Info](docs/GUIDE.md#video-info) · [Saved models](docs/GUIDE.md#saved-models)
+
+## What changed since v0.2.0-beta?
+
+- **One video per render.** Choose 48 FPS and you’ll get one interpolated MP4. Leave it off for a single 24 FPS MP4. Sharpening and frame upscaling go into the same file. Your old videos stay untouched.
+- **Video Info.** Drop an MP4 into the new tab beside MiniMax H3. Play it on the left and see the prompt, seed and settings on the right. Copy individual values or click **Send to MiniMax H3**. Check the models, LoRAs and reference files before rendering.
+- **Older videos.** Video Info recognizes the plain-text H3 settings at the end of older Forge prompts. It separates the generated frame count from the exported frame rate. If you saved settings separately, select **Legacy JSON**. Missing information can’t always be recovered.
+- **A cleaner output folder.** H3 now saves generation details inside the MP4 by default. Anyone with that file can read the prompt. For a private render, turn off **Video export → Embed prompt and settings in MP4** before generating.
+- **A little less scrolling.** Generate video is back at the top. Find **Enhanced Latent Upscale** beside the latent upscaler in **Settings → MiniMax H3**. The H.264 quality slider is under **Video export**, below the player.
+- **Settings that survive updates.** The first launch imports your saved models, Breeze choice, GGUF links, writer presets and instructions into the private `minimax-h3/` directory beside Forge’s `extensions/` folder. Existing settings there take priority.
+
+## Updating from Beta 2, Beta 3 or Beta 4
+
+You can go straight to **v0.4.1-beta**. Some Beta 2 installations show `0.1.28.1` in the console.
+
+1. Back up the existing extension, including any local settings. Keep the original folder in place for the first launch after the update.
+2. If you installed through Forge, use **Extensions → Installed** to update. For a manual install, close Forge and merge the full ZIP into Forge’s `extensions/` folder. Keep one copy of `forge-neo-minimax-h3`. Keep `tools/h3-runtime/` to reuse the downloaded GGUF runtime.
+3. Fully restart Forge and press **Ctrl + F5**. Check the version above the video controls. Open **Settings → MiniMax H3 → Restore saved models** and check the selections before clicking **Remember models**.
+
+If your previous profile was already deleted, restore it from a backup or reselect the models once.
+
+---
+
+# Forge Neo MiniMax H3 v0.4.0-beta
+
+**December 24, 2026** · [Install](README.md#install) · [Saved models](docs/GUIDE.md#saved-models) · [Video Info](docs/GUIDE.md#video-info)
+
+## Beta 4 · One MP4 per render
+
+- **Video Info** now puts a playable source beside highlighted prompt sections and a compact settings table. Copy the prompt, seed or settings, or use **Send to MiniMax H3** to reuse supported values. Select **Legacy JSON** for older sidecars.
+- **Video export** saves only the selected 24 or 48 FPS result. Sharpening and the Forge frame upscaler apply to the same file. Your older videos stay untouched.
+- **Saved models** survive extension folder replacements after migration. H3 can also recognize a unique filename after a folder move or a change in Forge’s checkpoint display name.
+
+## Updating from Beta 3
+
+Back up the existing extension and close Forge. Extract the update ZIP directly inside `extensions/forge-neo-minimax-h3/` or merge the full ZIP into `extensions/`. Keep your previous settings in place for the first launch. Restart Forge, press **Ctrl + F5** and check **Settings → MiniMax H3 → Restore saved models**.
+
+Your private settings now live in `minimax-h3/` beside `extensions/`. Keep this directory out of GitHub. H3 imports missing files only. Weights and the optional local GGUF runtime stay where they were.
+
+---
+
+# Forge Neo MiniMax H3 v0.3.0-beta
+
+[Installation](README.md#install) · [Video Info](docs/GUIDE.md#video-info) · [User guide](docs/GUIDE.md)
+
+## Beta 3 · Video Info and a cleaner generation tab
+
+- **Generate video** now comes first in the result column. During a render it still switches to **Interrupt**.
+- **Enhanced Latent Upscale** sits below the H3 latent model in **Settings → MiniMax H3**. Use **Remember models** to save the refinement and lower VRAM options.
+- **Video export** below the player groups H.264 quality, metadata, 48 FPS interpolation and sharpening. The default CRF stays at 10.
+- **Video Info** reads the prompt, seed and settings from new H3 MP4s. It can also display older MP4 comments and read older H3 JSON files. Existing files stay where they are.
+- **One file per export.** H3 embeds generation details in each MP4 by default. It no longer writes separate JSON files for videos. Anyone with the MP4 can read these details. For private prompts, turn off **Embed prompt and settings in MP4** before generating.
+- **Version display.** Check the model summary on the MiniMax H3 tab for the installed version.
+
+## Updating from Beta 2
+
+Close Forge Neo. Extract the extension into your existing `extensions/forge-neo-minimax-h3` installation, keeping one copy of that folder. Preserve your local model selections, writer context, presets and cached runtime. Restart Forge Neo and press **Ctrl + F5**. No new video dependencies are required.
+
+---
+
 # Forge Neo MiniMax H3 v0.2.0-beta
 
 **December 24, 2026** · [Release and video demo](https://github.com/Hyokkuda/forge-neo-minimax-h3/releases/tag/v0.2.0-beta) · [Installation](README.md#install) · [GGUF setup](docs/GUIDE.md#gguf-writers) · [User guide](docs/GUIDE.md)

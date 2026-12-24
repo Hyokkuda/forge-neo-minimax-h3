@@ -58,3 +58,35 @@
 /* Use the result area for motion while the job has an actual preview. */
 #tab_h3neo:has(#h3neo_interrupt:not(.hide)):has(#h3neo_motion img) #h3neo_result,
 #h3neo_motion:has(img) ~ #h3neo_result {display:none!important;}
+
+/* Video Info uses Forge's native video input. Only the settings pane scrolls. */
+#h3neo_info {align-items:flex-start;gap:14px}
+#h3neo_source {min-height:clamp(260px,31vw,58vh);background:var(--block-background-fill);border-radius:8px}
+#h3neo_source video {width:100%!important;max-height:62vh;object-fit:contain}
+#h3neo_sheet .vi-sheet {
+    --vi-bg:#111827;--vi-line:#354051;--vi-key:linear-gradient(#465261,#384354);
+    background:var(--vi-bg);color:#e7edf5;border-radius:6px;padding:8px;
+    max-height:clamp(320px,61vh,840px);overflow:auto;scrollbar-gutter:stable;
+    font:13px/1.45 var(--font,system-ui);overflow-wrap:anywhere
+}
+#h3neo_sheet .vi-note {padding:1em;color:#c6d4e5}
+#h3neo_sheet .vi-label,#h3neo_sheet th {background:var(--vi-key);color:#fff;font-weight:500}
+#h3neo_sheet .vi-label {padding:3px 6px;border-radius:3px}
+#h3neo_sheet .vi-prompt {color:#d9f76c;background:#1f1f1f;white-space:pre-wrap;
+    font:13px/1.5 var(--font-mono,monospace);padding:8px 6px;margin-bottom:4px}
+#h3neo_sheet .vi-prompt span {color:#ffafac}
+#h3neo_sheet table {display:table;width:100%;border:0;table-layout:fixed;border-collapse:separate;border-spacing:3px;margin:0}
+#h3neo_sheet tr {background:transparent}
+#h3neo_sheet th,#h3neo_sheet td {border:1px solid var(--vi-line);border-radius:4px;text-align:left;
+    padding:2px 5px;font-size:13px;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere}
+#h3neo_sheet th {width:26%}
+#h3neo_sheet td {background:var(--vi-bg);color:#eef3fa;user-select:text}
+#h3neo_sheet th.vi-model {background:#890886}
+#h3neo_actions button {min-height:36px;height:auto;line-height:1.3}
+@media(max-width:700px) {
+    #h3neo_sheet .vi-sheet {max-height:55vh;padding:4px}
+    #h3neo_sheet th {width:35%}
+    #h3neo_source {min-height:190px}
+}
+#h3neo_actions button {font-size:14px;padding:6px 9px}
+#h3neo_actions #h3neo_send {flex-grow:1.4!important}

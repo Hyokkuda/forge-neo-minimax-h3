@@ -129,7 +129,7 @@ def runner(audio,shift,videos,audios,upscale):
     return H3Runner()
 
 
-def render(mode,prompt,aspect,short,seconds,seed,steps,vs,aus,strength,sampler,audio,auto,up,scale,sparse,inputs,models,chunked=False,crf=10,reserve=True,smooth=False,sharpen=False,enhance=False,adapters="",preview_ticket=None):
+def render(mode,prompt,aspect,short,seconds,seed,steps,vs,aus,strength,sampler,audio,auto,up,scale,sparse,inputs,models,chunked=False,crf=10,reserve=True,smooth=False,sharpen=False,enhance=False,adapters="",embed=True,preview_ticket=None):
     from modules import processing,shared,paths_internal
     from modules_forge import main_entry
     from forge_h3 import upscale,contracts
@@ -150,7 +150,7 @@ def render(mode,prompt,aspect,short,seconds,seed,steps,vs,aus,strength,sampler,a
     factor=2 if latent_path else 1
     info,paths,lora=resolve(mode,models)
     detail='2× + tiled refinement' if enhance else ('2× only' if latent_path else 'off')
-    print(f'[MiniMax H3] {mode} | seed {seed} | latent {detail} | lower VRAM {chunked} | 48 FPS copy {smooth}')
+    print(f'[MiniMax H3] {mode} | seed {seed} | latent {detail} | lower VRAM {chunked} | output {48 if smooth else 24} FPS')
     from .visual import tags
     extra_tags=tags(adapters,lora,text)
     if extra_tags:
@@ -176,6 +176,15 @@ def render(mode,prompt,aspect,short,seconds,seed,steps,vs,aus,strength,sampler,a
             p.studio_sparse=dict(percent=(.2,1.),tau=1.3,min_tokens=4096,dense_blocks='',extra_tokens=256,verbose=False) if sparse else None
             p.studio_checkpoint=info
             p.studio_crf=int(crf)
+            p.studio_embed=bool(embed)
+            p.studio_smooth=bool(smooth)
+            p.studio_sharpen=bool(sharpen)
+            p.studio_prompt=prompt.strip()
+            p.studio_render_prompt=text
+            p.studio_format=bool(auto)
+            p.studio_seconds=seconds
+            p.studio_aspect=aspect
+            p.studio_short=short
             p.studio_modules=paths
             p.studio_latent=(latent_path,chunked) if latent_path else None
             p.studio_enhance=bool(enhance)
@@ -195,22 +204,15 @@ def render(mode,prompt,aspect,short,seconds,seed,steps,vs,aus,strength,sampler,a
                 except Exception as exc:
                     print('[H3 preview] unavailable:',exc)
             with monitor() as p.studio_mark:
-                p.studio_mark(f'0.1.28.1 | extra sampling reserve {3 if reserve else 0} GiB')
+                from . import __version__
+                p.studio_mark(f'{__version__} | extra sampling reserve {3 if reserve else 0} GiB')
                 result=processing.process_images(p)
             path=getattr(result,'video_path',None)
             if not path or not Path(path).is_file():
                 raise RuntimeError('Interrupted or no MP4 returned. '+str(getattr(result,'comments','')))
-            if smooth or sharpen:
-                from forge_h3.media import find_ffmpeg
-                try:
-                    with monitor() as mark:
-                        copy=output.finish(path,n,smooth,sharpen,crf,
-                            find_ffmpeg(getattr(shared.opts,'h3_ffmpeg_path','')),
-                            lambda: shared.state.interrupted,mark)
-                    return copy,f"{mode} · {48 if smooth else 24} FPS copy · latent {detail} · seed {seed}\n{copy}\nOriginal 24 FPS (compare for motion artifacts): {path}" 
-                except Exception as exc:
-                    return str(path),f"Original saved: {path}\nOptional export failed: {exc}"
-            return str(path),f'{mode} · {Path(paths[0]).name} · {width*factor} × {height*factor} · {core.timing(seconds)} · latent {detail} · seed {seed}\n{path}'
+            rate=48 if smooth else 24
+            total=2*n-1 if smooth else n
+            return str(path),f'{mode} · {Path(paths[0]).name} · {total} frames · {rate} FPS · latent {detail} · seed {seed}\n{path}'
         finally:
             if getattr(p,'studio_motion',None):
                 p.studio_motion.close()

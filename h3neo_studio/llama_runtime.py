@@ -34,7 +34,8 @@ class Redirects(HTTPRedirectHandler):
         return super().redirect_request(req,fp,code,msg,headers,check_url(newurl))
 
 def fetch(url):
-    req=Request(check_url(url),headers={'User-Agent':'Forge-Neo-H3-Writer/0.1.28'})
+    from . import __version__
+    req=Request(check_url(url),headers={'User-Agent':f'Forge-Neo-H3-Writer/{__version__}'})
     return build_opener(Redirects).open(req,timeout=75)
 
 def assets(cuda):
