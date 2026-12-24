@@ -20,7 +20,7 @@ So, here’s **MiniMax H3**! You get a video tab right beside your usual Forge t
 
 **Sharing a clip?** Anyone who gets the original file can read its embedded prompt. Turn off **Video export → Embed prompt and settings in MP4** before rendering to leave those details out.
 
-[Video Info guide](docs/GUIDE.md#video-info) · [Release notes](RELEASE.md) · [GitHub Releases](https://github.com/Hyokkuda/forge-neo-minimax-h3/releases)
+[See Video Info](#video-info) · [Video Info guide](docs/GUIDE.md#video-info) · [Release notes](RELEASE.md) · [GitHub Releases](https://github.com/Hyokkuda/forge-neo-minimax-h3/releases)
 
 ## 🎬 Wanna see how it works?
 
@@ -59,6 +59,16 @@ Open **REF2VA → Audio → Breeze TTS 2** and upload a clean recording of one s
 In **New dialogue**, type what you want the voice to say this time. The sound buttons work in both boxes. Check the name beside **Sound examples** to see where the next cue will land.
 
 Click **Generate voice**, listen, then **Save as WAV** or send it straight to **Audio 1, 2 or 3**. [Model setup and sound cues](docs/BREEZE.md)
+
+### Video Info
+
+Ever find an old render and wonder which seed you used? Drop the MP4 into **Video Info**. You can copy the prompt or seed, or click **Send to MiniMax H3** to reuse the settings. Just remember to add your reference files again. :P
+
+[![Video Info showing the Tellos clip on the left and its prompt, soundscape, music and FL2VA settings on the right](docs/demo/Video-Info.webp)](docs/demo/Video-Info.webp)
+
+[Open the full-size screenshot](docs/demo/Video-Info.webp) · [Video Info guide](docs/GUIDE.md#video-info)
+
+Why two frame rates? H3 generated this clip at **24 FPS**. I turned on **Smoother motion**, so the finished MP4 plays at **48 FPS**. Both numbers describe the same video.
 
 ## ✨ A few things I really wanted in here
 
