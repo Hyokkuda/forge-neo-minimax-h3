@@ -1,3 +1,41 @@
+# Forge Neo MiniMax H3 v0.1.28.1-beta
+
+**December 24, 2026** · [Installation](README.md#install) · [GGUF setup](docs/GUIDE.md#gguf-writers) · [User guide](docs/GUIDE.md)
+
+If your progress bar sat at **Ready · 0:00** while Forge was clearly busy in the console, this update is for you. I also fixed the writer dropping words from dialogue, including the names I’d spelled out just to get the pronunciation right. XD
+
+### What changed since v0.1.26
+
+- **Progress and previews.** The missing refresh script is back. The elapsed time, stage and preview update while the tab is visible. The preview uses the available width, and Tiny H3 can decode up to 512 px on the long edge.
+- **Refinement is easier to check.** Look beside **Generate video** for **Enhanced Latent Upscale**. If the summary says **2× only**, H3 will enlarge the video and skip the extra detail pass. Turn refinement on if you want it, then click **Remember models**.
+- **GGUF vision writers.** Keep the model, all its shards and the matching mmproj in one writer subfolder. On Windows x64, the first **Write draft** downloads the local llama.cpp runtime from GitHub if needed. This can take several hundred MB. Future drafts reuse it. You can still use Transformers or write prompts yourself.
+- **Per-model writer settings.** Save sampling preferences for each writer and import a TextGen character from a local `assistant.yaml`.
+- **Dialogue spelling.** This is the new fix since v0.1.28. The writer keeps complete tags like `<d>[English] My name is Tellos.</d>` intact in the draft. Use ordinary quotes when you want the language override to translate a line. H3 can still pronounce words differently in the final audio.
+
+### Updating
+
+1. Close Forge Neo. Back up `models.local.json`, `breeze.local.json`, `gguf.local.json`, `writer-context/` and `writer-presets/` if you have them.
+2. Update the existing extension, or extract the **FULL** ZIP from [Releases](https://github.com/Hyokkuda/forge-neo-minimax-h3/releases) into Forge Neo’s `extensions` folder. Keep one copy of `forge-neo-minimax-h3`. Leave your model files and cached runtime in place.
+3. Restart Forge and press **Ctrl + F5**. Open MiniMax H3 and check your selected models and refinement setting. You can keep your existing Python environment.
+
+### Quick checks
+
+If the timer stays at zero, check that `javascript/h3neo_progress.js` exists. If Forge reports a missing `forge_h3` module, make sure the `forge_h3` and `scripts` folders sit side by side. Both are in the full ZIP.
+
+This is a beta. If something breaks, please [open an issue](https://github.com/Hyokkuda/forge-neo-minimax-h3/issues) with your GPU, Forge version, generation mode and relevant console lines. Remove private paths and credentials first.
+
+---
+
+# Forge Neo MiniMax H3 v0.1.28-beta
+
+On Windows x64, the first GGUF draft can install its own llama.cpp runner and matching runtime libraries. Existing linked runners and projector registrations still work. Model files stay on your machine. Separate writer subfolders are recommended. Setup checks run before Forge unloads models. [GGUF instructions](docs/GUIDE.md#gguf-writers)
+
+# Forge Neo MiniMax H3 v0.1.27-beta
+
+Restores the browser progress script in incomplete installations. The preview fills the available result area while retaining aspect ratio. Tiny H3 can decode up to 512 px on the long edge. The refinement checkbox is beside Generate video. Existing profile choices remain intact.
+
+[Experimental GGUF writers](docs/GUIDE.md#gguf-writers) use an optional local llama.cpp worker. Added editable writer presets, shorter vision-aware instructions and local TextGen character import. Keep private configuration out of GitHub.
+
 # Forge Neo MiniMax H3 v0.1.26-beta
 
 The Breeze panel marks the transcript as required and explains each field on hover. Sound examples now insert cues into either text box. The heading shows the destination. The README includes a [voice demo](docs/demo/breeze-tts.mp4).

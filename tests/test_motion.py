@@ -22,7 +22,7 @@ class MotionTests(unittest.TestCase):
         tmp=tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root=Path(tmp.name)
-        self.job=p.Motion('user',NS(h3_motion_file=True,h3_motion_frames=3,h3_motion_interval=2),self.root,self.root)
+        self.job=p.Motion('user',NS(h3_motion_size=320,h3_motion_file=True,h3_motion_frames=3,h3_motion_interval=2),self.root,self.root)
         self.addCleanup(self.job.close)
 
     def test_loop_and_isolation(self):

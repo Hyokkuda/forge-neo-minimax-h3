@@ -44,7 +44,7 @@
 #h3neo_help_bubble[hidden] {display:none!important;}
 #h3neo_help_bubble strong {display:block; color:#cfc5ff; margin-bottom:3px;}
 #h3neo_motion .h3-motion {text-align:center; font-size:.9rem; color:var(--body-text-color);}
-#h3neo_motion img {display:block; margin:8px auto; width:auto; max-width:100%; max-height:40vh; border-radius:8px;}
+#h3neo_motion img {display:block; margin:8px auto; width:100%; height:auto; max-width:100%; max-height:72vh; object-fit:contain; background:#101115; border-radius:8px;}
 
 /* Breeze voice controls are scoped to REF2VA. */
 #h3neo_cues summary {cursor:pointer;font-weight:600;padding:.35rem 0;}
@@ -55,3 +55,6 @@
 #h3neo_voice_save {min-width:0!important;flex:0 0 auto!important;width:fit-content!important;}
 #h3neo_voice_save :is(a,span) {display:inline-flex;align-items:center;min-height:2.15rem;box-sizing:border-box;padding:.4rem .85rem;border:1px solid #8995ed;border-radius:7px;font-weight:600;color:inherit;text-decoration:none;background:rgba(109,122,238,.16);}
 #h3neo_voice_save span {opacity:.55;}
+/* Use the result area for motion while the job has an actual preview. */
+#tab_h3neo:has(#h3neo_interrupt:not(.hide)):has(#h3neo_motion img) #h3neo_result,
+#h3neo_motion:has(img) ~ #h3neo_result {display:none!important;}

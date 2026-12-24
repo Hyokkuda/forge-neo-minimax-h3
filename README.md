@@ -6,7 +6,13 @@ So, here’s **MiniMax H3**! You get a video tab right beside your usual Forge t
 
 **You don’t need ComfyUI for MiniMax H3 anymore!**
 
-**v0.1.26 beta** · [Install](#install) · [Choose models](#choose-models) · [First render](#first-render) · [User guide](docs/GUIDE.md) · [Release notes](RELEASE.md)
+**v0.1.28.1 beta** · [Install](#install) · [Choose models](#choose-models) · [First render](#first-render) · [User guide](docs/GUIDE.md) · [Release notes](RELEASE.md)
+
+### What’s new in v0.1.28.1?
+
+Stuck at **Ready · 0:00** while the console keeps moving? The missing progress script is back. The preview fills more of the panel, and **Enhanced Latent Upscale** is beside **Generate video** so you can check it before a long render.
+
+The writer now supports [local GGUF models](docs/GUIDE.md#gguf-writers) and keeps explicitly tagged dialogue intact. If you already use v0.1.28, the dialogue fix is the new part. [Read the fixes and update steps](RELEASE.md) · [GitHub Releases](https://github.com/Hyokkuda/forge-neo-minimax-h3/releases)
 
 ## 🎬 Wanna see how it works?
 
@@ -86,7 +92,7 @@ Restart Forge Neo and you’re good to go.
 
 ### Updating
 
-Keep your `models.local.json` and `breeze.local.json` files and `writer-context/` folder when updating manually. Restart Forge Neo and press **Ctrl + F5** in your browser to refresh the interface.
+If you have already used GGUF, keep `tools/h3-runtime/` to avoid downloading it again. Keep your `models.local.json`, `breeze.local.json`, `gguf.local.json`, `writer-presets/` and `writer-context/` when updating manually. Restart Forge Neo and press **Ctrl + F5** in your browser to refresh the interface.
 
 ## 🖥️ What I'm running
 
@@ -168,7 +174,7 @@ A recognizable H3 filename can work outside those subfolders too. If you renamed
 ### Save yourself a few clicks next time
 
 1. Click **Refresh model lists**.
-2. Pick your models and set the two latent upscaling options how you like them.
+2. Pick your models and choose **Lower VRAM for latent 2×** if needed. On the video tab, set **Enhanced Latent Upscale** beside **Generate video**, then return to H3 settings.
 3. Click **Check model files**, then **Remember models**.
 
 H3 reloads those choices when the interface opens. Check the little summary above the video controls before starting a render.
@@ -242,7 +248,7 @@ Want the writer to translate the line? Just ask.
 Make her say "I love you so much" in Spanish.
 ```
 
-You can also set **Spoken language** to override the language for all spoken lines. For a conversation in multiple languages, leave it blank and specify who says what.
+You can also set **Spoken language** to translate ordinary quoted lines. To preserve a pronunciation spelling, type a complete tag such as `<d>[English] My name is Tellos.</d>`. The draft keeps that line exactly as typed, even with a language override. For a conversation in multiple languages, leave it blank and specify who says what.
 
 > [!NOTE]
 > Check the dialogue before rendering, especially short lines. The writer can get the language or translation wrong, and H3 can still pronounce things differently.
@@ -397,11 +403,11 @@ Try a shorter clip at a smaller short edge. Turn on **Memory saver** and close a
 
 ### Qwen isn't showing up
 
-Put the complete Transformers model in its own folder under `models/MiniMax-H3/writer/`. Open that folder and look for `config.json`, the processor, tokenizer, and weights. A standalone GGUF file won’t work with this writer.
+Put the complete Transformers model in its own folder under `models/MiniMax-H3/writer/`. Open that folder and look for `config.json`, the processor, tokenizer, and weights. For GGUF, keep the model, all shards and matching mmproj together in a writer subfolder. Refresh the list and select the writer. On Windows x64, **Write draft** downloads and checks the local runtime on first use. [GGUF setup and presets](docs/GUIDE.md#gguf-writers)
 
 ### Is it stuck?
 
-Click **Refresh progress**. Loading models and decoding a video can take a while. If you hit **Interrupt**, give Forge a chance to finish the current operation. It can’t always stop immediately.
+Click **Refresh progress**. If the console moves but the timer stays at zero, verify that `javascript/h3neo_progress.js` exists, restart Forge and press **Ctrl + F5**. Loading models and decoding a video can take a while. If you hit **Interrupt**, give Forge a chance to finish the current operation. It can’t always stop immediately.
 
 ### A model failed validation
 

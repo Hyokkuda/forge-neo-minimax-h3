@@ -37,8 +37,8 @@
         style:"All in one accepts a full prompt. Separate fields builds the H3 headings for you. Review custom formatting after switching.",
         auto:"Adds missing H3 structure and frame timing in All in one. Disable for manually formatted text. Separate fields always builds its own structure.",
         prompt:"Describe visible action in order, camera movement, exact spoken words and sound. Set the duration separately.",
-        direction:"Tell the writer what should happen. Quote exact dialogue. The writer sees still images only, so describe any video and audio references.",
-        spoken_language:"Leave blank to preserve the language of each quoted line. Enter a language to request translation of all dialogue.",
+        direction:"Tell the writer what should happen. Use <d>[English] Your line.</d> to preserve pronunciation spellings exactly. The writer sees still images only, so describe any video and audio references.",
+        spoken_language:"Leave blank to preserve the language of each quoted line. Translates plain quotes only. Explicit dialogue tags keep their words and language.",
         draft:"Edit the AI suggestion here. It only replaces your prompt when you choose Use draft.",
         write_btn:"Run the local vision model to draft a prompt. This may unload other GPU models. It does not render a video.",
         apply_btn:"Replace your current video prompt and separate fields with the draft. Copy any text you want to keep first.",
@@ -81,7 +81,7 @@
         model4:"Decodes the generated soundtrack. Use the H3 audio VAE, typically FP32, even for silent exports.",
         model5:"Optional acceleration for the four frame modes. Use 8 steps with the bundled Turbo and start at strength 1.",
         model6:"Optional acceleration for REF2VA. Use 4 steps with the bundled reference Turbo and start at strength 1.",
-        model7:"Optional local assistant for drafting prompts. A complete vision Transformers folder is required. Choose off for manual prompts.",
+        model7:"Optional local assistant for drafting prompts. Choose a Transformers vision folder or a linked GGUF with its mmproj. Choose off for manual prompts.",
         model8:"Upscale before video decoding. A 512 px short edge becomes 1024 px. Leave off for fast previews. Do not combine with a Forge frame upscaler."
     };
     const root=()=>typeof gradioApp==="function"?gradioApp():document;

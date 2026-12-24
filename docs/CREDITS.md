@@ -1,6 +1,6 @@
 # Project history and credits
 
-[Forge Neo MiniMax H3](../README.md) is a modified distribution of [eduardoabreu81/minimax-h3-forge-neo v0.15.2](https://github.com/eduardoabreu81/minimax-h3-forge-neo). Hyokkuda maintains this version. The modifications in this release are dated December 16, 2026. See the [AGPL-3.0 license](../LICENSE) and the notices in individual source files.
+[Forge Neo MiniMax H3](../README.md) is a modified distribution of [eduardoabreu81/minimax-h3-forge-neo v0.15.2](https://github.com/eduardoabreu81/minimax-h3-forge-neo). Hyokkuda maintains this version. The changes in this distribution span December 16–24, 2026. See the [AGPL-3.0 license](../LICENSE) and the notices in individual source files.
 
 ## How this version integrates with Forge
 
@@ -11,6 +11,10 @@ The original extension registers an always-visible processing script and hooks t
 The two workflows share Forge's process, model cache and GPU. [Native hooks](../forge_h3/native/patches.py) for model detection, loading, unloading, previews and LoRA handling still register at startup. Avoid installing both extensions together. Restart Forge after disabling either one.
 
 This project's [studio modules](../h3neo_studio/) provide the prompt editor, local vision writer, dialogue handling, hardware guidance, downloads, reference slots, model profiles, progress tracking, preview worker, latent enlargement and tiled refinement. The [browser controls](../javascript/) handle navigation, thumbnails, tooltips, progress polling and profile restoration.
+
+## Optional GGUF writer
+
+The GGUF writer uses [llama.cpp](https://github.com/ggml-org/llama.cpp). The extension can download the official Windows runtime on first use. The source archive excludes this runtime and its CUDA libraries. See the [writer guide](GUIDE.md#gguf-writers) for setup, offline use and local storage.
 
 ## Workflow references
 

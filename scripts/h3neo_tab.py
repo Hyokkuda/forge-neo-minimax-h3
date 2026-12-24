@@ -18,7 +18,7 @@ from forge_h3 import upscale
 from forge_h3.native import compat
 from h3neo_studio import core,preferences,visual,runtime,writer,latent,editor,downloads,catalog as sources
 from h3neo_studio.meter import meter
-from h3neo_studio import preview,breeze
+from h3neo_studio import preview,breeze,profiles
 
 PROFILE=ROOT/'models.local.json'
 ERROR=''
@@ -58,7 +58,7 @@ def selected_models(mode,frame,ref,writer_name,latent_name,enhance):
         name=name or 'Select a model'
         short=name.replace(chr(92),'/').split('/')[-1].replace('.safetensors','')
         return f'<span title="{escape(name)}"><b>{label}</b> {escape(short)}</span>'
-    detail='Off' if not latent_name or latent_name==core.OFF else ('2× + refinement' if enhance else '2× only')
+    detail='Off' if not latent_name or latent_name==core.OFF else ('2× + refinement' if enhance else '⚠ 2× only · refinement off')
     return '<small style="overflow-wrap:anywhere">'+' · '.join((
         item(family,ref if mode=='REF2VA' else frame),
         item('Vision writer',writer_name or core.OFF),item('Latent',detail)))+'</small>'
@@ -74,7 +74,7 @@ def defaults():
     return [None]*8+[core.OFF]
 
 
-TIPS=['For T2VA, I2VA, FL2VA and L2VA.','For multiple image, video or audio references.','Required for generation. The local writer is separate.','Decodes the video frames.','Select even for silent exports.','Optional speed LoRA. Use 8 steps with FL2VA Turbo.','Optional speed LoRA. Use 4 steps with REF2VA Turbo.','Optional. Place a complete Qwen vision Transformers folder here with its config.json.','Optional. Doubles width and height. Leave Forge frame upscaler off.']
+TIPS=['For T2VA, I2VA, FL2VA and L2VA.','For multiple image, video or audio references.','Required for generation. The local writer is separate.','Decodes the video frames.','Select even for silent exports.','Optional speed LoRA. Use 8 steps with FL2VA Turbo.','Optional speed LoRA. Use 4 steps with REF2VA Turbo.','Optional. Choose a Transformers folder or GGUF with matching mmproj.','Optional. Doubles width and height. Leave Forge frame upscaler off.']
 
 def refresh(show_all,*current):
     try:
@@ -356,8 +356,8 @@ def tab():
                     gr.Markdown('H3 headings and frame alignment are automatic. Blank sound uses natural ambience. Blank music uses N/A.')
                 with gr.Accordion('Vision Prompt Writer • optional',open=False):
                     direction=gr.Textbox(label='Direction',lines=3,placeholder='Describe the action, camera, exact dialogue and sounds. Explain how to use any video or audio references.',elem_classes=['h3-tip-direction'])
-                    spoken_language=gr.Textbox(label='Spoken language • optional',placeholder='Auto per quote. Enter Spanish, French, Japanese… to translate all spoken lines.',elem_classes=['h3-tip-spoken_language'])
-                    gr.Markdown('The writer reads still images and your direction. Describe any video or audio references yourself.')
+                    spoken_language=gr.Textbox(label='Spoken language • optional',placeholder='Translates quoted lines only. Explicit dialogue tags stay verbatim.',elem_classes=['h3-tip-spoken_language'])
+                    gr.Markdown('The writer reads still images and your direction. On Windows x64, the first GGUF draft downloads the local llama.cpp runtime from GitHub if needed. Follow progress in the render panel.')
                     write_btn=gr.Button('✦ Write draft',elem_id='h3neo_write',elem_classes=['h3-tip-write_btn', 'h3-compact'])
                     writer_status=gr.Textbox(show_label=False,interactive=False,elem_id='h3neo_writer_status')
                     draft=gr.Textbox(label='AI draft • review and edit before applying',lines=4,elem_id='h3neo_draft',interactive=True,elem_classes=['h3-tip-draft'])
@@ -398,6 +398,7 @@ def tab():
                         with gr.Row():
                             store_context=gr.Button('Save instructions',elem_classes=['h3-tip-store_context', 'h3-compact'])
                             reset_context=gr.Button('Restore default draft',elem_classes=['h3-tip-reset_context', 'h3-compact'])
+                            import_context=gr.Button('Load assistant.yaml draft',size='sm')
                             folder_context=gr.Button('Open instructions folder',elem_classes=['h3-tip-folder_context', 'h3-compact'])
                         context_status=gr.Textbox(label='Instructions status',interactive=False)
                         gr.Markdown('Check Hugging Face for recent official and community vision models. This sends public search terms only. Results may include future Qwen generations. No automatic downloads or upgrades.')
@@ -432,10 +433,10 @@ def tab():
                             models[i].do_not_save_to_config=True
                             models[i].input(path_hint(i,TIPS[i]),[models[i]],[models[i]],queue=False,show_progress='hidden')
                             gr.Button('📂 Folder',size='sm',min_width=0,scale=0,elem_classes=['h3-folder','h3-tip-folder']).click(opener(i),[models[i]],[folder_status],queue=False)
-                    gr.Markdown('Writer uses a complete Qwen vision folder, separate from the H3 encoder. The included download for the REF2VA Turbo LoRA uses 4 steps.')
+                    gr.Markdown('The optional writer is separate from the H3 encoder. For GGUF, put the weights and matching mmproj together in a writer subfolder and refresh. Windows x64 setup runs automatically on the first draft. The included download for the REF2VA Turbo LoRA uses 4 steps.')
+                    profiles.panel(gr,models[7],catalog[7][1])
                     check_mode=gr.Radio(['FL2VA','REF2VA'],value='FL2VA',label='Check files for',elem_classes=['h3-tip-check_mode'])
-                    enhance=gr.Checkbox(label='Enhanced Latent Upscale • experimental tiled refinement',value=quality[0],elem_classes=['h3-tip-enhance'])
-                    enhance.do_not_save_to_config=True
+                    gr.Markdown('Toggle **Enhanced Latent Upscale** beside Generate video, then remember models here.')
                     gr.Markdown('Remember models saves both latent checkboxes. Refinement requires a 2× latent model. Adds one diffusion step per window at denoise 0.20. Keeps generated audio.')
                     low=gr.Checkbox(label='Lower VRAM for latent 2× • overlapping time windows',value=quality[1],elem_classes=['h3-tip-low'])
                     low.do_not_save_to_config=True
@@ -463,6 +464,8 @@ def tab():
                     sparse=gr.Checkbox(label='Sparse attention · experimental speed option',value=False,elem_classes=['h3-tip-sparse'])
                     gr.Markdown('**⚡ Quick test** · 384–512 px, 5 seconds, no upscale. Leave Memory saver on if VRAM is tight.\n\n**✦ Detail** · Compare 640–768 px at the same seed. Try latent 2× separately. Sparse attention can change fine detail.')
             with gr.Column(scale=5):
+                enhance=gr.Checkbox(label='Enhanced Latent Upscale • tiled refinement',value=quality[0],elem_classes=['h3-tip-enhance'],info='Requires a latent 2× model. Adds a detail pass before decoding. Save with Remember models.')
+                enhance.do_not_save_to_config=True
                 go=gr.Button('Generate video',variant='primary',elem_id='h3neo_generate',interactive=not ERROR)
                 stop=gr.Button('Interrupt',variant='stop',elem_id='h3neo_interrupt',visible=False,interactive=True)
                 ticket=gr.State(value=None)
@@ -471,7 +474,7 @@ def tab():
                                     info='Updates after sampling passes. Configure under Settings → MiniMax H3 before starting.')
                 seen=gr.State(value=None)
                 motion=gr.HTML(value='',elem_id='h3neo_motion')
-                video=gr.Video(label='Result',interactive=False)
+                video=gr.Video(label='Result',interactive=False,elem_id='h3neo_result')
                 inspect_btn=gr.Button('↻ Refresh progress',size='sm',elem_id='h3neo_poll',elem_classes=['h3-tip-inspect_btn', 'h3-compact'])
                 status=gr.Textbox(label='Render status',lines=3,interactive=False,
                                   value='Choose H3 models before your first render. Forge image settings stay separate.')
@@ -497,8 +500,9 @@ def tab():
         unlock.change(recommendations,[unlock],[hardware,pick],queue=False)
         scan.click(recommendations,[unlock],[hardware,pick],queue=False)
         context_mode.change(preferences.read,[context_mode],[context],queue=False)
-        reset_context.click(editor.instructions,[context_mode],[context],queue=False)
+        reset_context.click(preferences.vision_instructions,[context_mode],[context],queue=False)
         store_context.click(preferences.save,[context_mode,context],[context_status],queue=False)
+        import_context.click(preferences.import_character,[context_mode],[context,context_status],queue=False)
         folder_context.click(opener(9),[],[folder_status],queue=False)
         discover.click(preferences.discover,[],[results])
         pick.change(downloads.describe,[pick],[target],queue=False)

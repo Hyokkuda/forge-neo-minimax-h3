@@ -31,9 +31,10 @@ class Line:
     source:str
     language:str
     words:str
+    original_tag:str=""
 
     def tag(self):
-        return f'<d>[{self.language}] {self.words}</d>'
+        return self.original_tag or f'<d>[{self.language}] {self.words}</d>'
 
 
 def language(value):
@@ -67,6 +68,25 @@ def explicit(before,after):
 
 
 def plan(direction,override,ask):
+    """A hand-authored H3 speech tag is already the requested final utterance."""
+    lines=[]
+    offset=0
+    for tag in TAG.finditer(direction):
+        fragment=direction[offset:tag.start()]
+        if re.search(r'</?d>',fragment+tag[1]+tag[2],re.I) or not tag[1].strip() or not tag[2].strip():
+            raise ValueError('Check the dialogue tags. Use <d>[English] Your line here.</d> for each line.')
+        lines.extend(_quoted(fragment,override,ask))
+        words=tag[2]
+        lines.append(Line(words,tag[1].strip(),words,tag[0]))
+        offset=tag.end()
+    tail=direction[offset:]
+    if re.search(r'</?d>',tail,re.I):
+        raise ValueError('Incomplete dialogue tag. Use <d>[English] Your line here.</d>.')
+    lines.extend(_quoted(tail,override,ask))
+    return lines
+
+
+def _quoted(direction,override,ask):
     lines=[]
     override=override.strip()
     matches=list(QUOTES.finditer(direction))
@@ -106,9 +126,27 @@ def plan(direction,override,ask):
 def guidance(lines,override):
     if lines:
         return ('\nThe following speech is required in the scene description, in order. Copy each tag exactly once. '
+                'Keep the exact spellings of names, phonetic spellings, pauses and punctuation. '
                 'Use the requested speakers, gestures and delivery. Show natural mouth movement. '
                 'Do not repeat the text outside the tags.\n'+'\n'.join(l.tag() for l in lines))
     return ('\nIf speech is requested, use '+override.strip()+'.' if override.strip() else '')
+
+
+def positioned(result,lines):
+    """Only replace text in place when every line has a slot in the action field."""
+    scene=editor.parse(result)[3]
+    tags=list(TAG.finditer(scene))
+    if len(tags)!=len(lines) or len(TAG.findall(result))!=len(lines):
+        return False
+    if re.search(r'</?d>',TAG.sub('',result),re.I):
+        return False
+    expected=[x.words for x in lines]
+    for i,tag in enumerate(tags):
+        if re.search(r'</?d>',tag[1]+tag[2],re.I):
+            return False
+        if tag[2] in expected and tag[2]!=expected[i]:
+            return False
+    return True
 
 
 def enforce(result,lines):
@@ -117,6 +155,8 @@ def enforce(result,lines):
     scene=body[3]
     tags=list(TAG.finditer(scene))
     if len(tags)==len(lines):
+        if not positioned(result,lines):
+            raise ValueError('Check the speaker order and dialogue tags before rendering. Please retry.')
         ordered=iter(lines)
         scene=TAG.sub(lambda _:next(ordered).tag(),scene)
     elif len(lines)==1 and not tags:
@@ -137,4 +177,7 @@ def enforce(result,lines):
     body[3]=scene
     if key==editor.DETAIL and not all(body[:3]):
         raise ValueError('The draft is missing REF2VA reference fields. Check the reference instructions and retry.')
-    return editor.raw_copy('REF2VA' if key==editor.DETAIL else 'T2VA',body)
+    final=editor.raw_copy('REF2VA' if key==editor.DETAIL else 'T2VA',body)
+    if [t[0] for t in TAG.finditer(final)]!=[line.tag() for line in lines] or not positioned(final,lines):
+        raise ValueError('The writer did not preserve the requested dialogue. Check the draft and retry.')
+    return final

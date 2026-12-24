@@ -1,19 +1,20 @@
 from pathlib import Path
-import gc
+import re
+from contextlib import contextmanager
+from . import profiles,gguf_writer
 from . import core,dialogue
 
 
 def draft(mode,seconds,direction,model,inputs,spoken_language=""):
     from modules import paths_internal
     if not model or model==core.OFF:
-        raise ValueError('Select a local Qwen vision folder under H3 models. Place each complete Qwen vision model in its own folder under models/MiniMax-H3/writer/ and refresh.')
+        raise ValueError('Select a local vision writer in H3 settings. Refresh models after adding a Transformers folder or adding a GGUF and its matching mmproj.')
     from .catalog import writers
     folder=writers(Path(paths_internal.models_path)).get(model)
     if folder is None:
         raise ValueError('Select an installed writer folder after refreshing model lists.')
     files=core.media(mode,inputs)
-    import torch
-    from transformers import AutoProcessor
+    opts=profiles.get(model)
     from backend import memory_management
     from .preferences import read as instructions
     system=instructions(mode)
@@ -23,46 +24,81 @@ def draft(mode,seconds,direction,model,inputs,spoken_language=""):
             content.append(dict(type='text',text=f'{kind} {slot+1} provided only to the renderer.'))
             continue
         image=core.picture(path)
-        image.thumbnail((768,768))
+        image.thumbnail((opts['image'],)*2)
         label=f'Picture {slot+1}' if mode=='REF2VA' else ['Opening frame','Closing frame'][slot]
         content.extend([dict(type='text',text=label),dict(type='image',image=image)])
     content.append(dict(type='text',text=f'Mode: {mode}\nDuration: {core.frames(seconds)/24:.2f} seconds\nDirection: {direction}'))
     messages=[dict(role='system',content=[dict(type='text',text=system)]),dict(role='user',content=content)]
-    processor=AutoProcessor.from_pretrained(str(folder),local_files_only=True,trust_remote_code=False)
-    device=memory_management.get_torch_device()
-    loader=writer_loader(folder,device)
+    # Download and validate before evicting any image/video models from Forge.
+    if folder.is_file():
+        session=gguf_writer.worker(folder,opts,gguf_writer.prepare(folder))
+    else:
+        session=hf_worker(folder,opts)
     memory_management.unload_all_models()
-    net=None
-    try:
-        net=loader.from_pretrained(str(folder),local_files_only=True,
-                trust_remote_code=False,use_safetensors=True,torch_dtype=torch.float16,attn_implementation='sdpa').eval().to(device)
-        def generate(chat,limit):
-            batch=processor.apply_chat_template(chat,tokenize=True,add_generation_prompt=True,
-                return_dict=True,return_tensors='pt',enable_thinking=False).to(device)
-            with torch.inference_mode():
-                out=net.generate(**batch,do_sample=False,max_new_tokens=limit)
-            return processor.batch_decode(out[:,batch['input_ids'].shape[-1]:],skip_special_tokens=True)[0].strip()
-
+    memory_management.soft_empty_cache()
+    with session as generate:
+        def compose():
+            raw=generate(messages,opts['tokens'])
+            text=re.sub(r'(?is)<think>.*?</think>', '',raw).strip()
+            text=re.sub(r'(?i)^mode:.*?\n','',text).strip()
+            text=re.sub(r'^\x60{3}[^\n]*\n','',text).strip().rstrip(chr(96)).strip()
+            if not text or '<think>' in text:
+                raise ValueError('Writer returned no final draft. Check its chat template and token budget.')
+            return text
         def ask(instruction,words):
             return generate([dict(role='system',content=[dict(type='text',text=instruction)]),
                              dict(role='user',content=[dict(type='text',text=words)])],256)
 
         lines=dialogue.plan(direction,spoken_language,ask)
         messages[0]['content'][0]['text']+=dialogue.guidance(lines,spoken_language)
-        result=generate(messages,768)
+        result=compose()
         if lines:
-            found=[(l.strip(),t.strip()) for l,t in dialogue.TAG.findall(result)]
-            if found!=[(l.language,l.words) for l in lines]:
+            if not dialogue.positioned(result,lines):
                 messages[0]['content'][0]['text']+='\nRequired correction: include all supplied dialogue tags in the action paragraph, with a speaker and delivery. Do not describe a silent pose.'
-                result=generate(messages,768)
+                result=compose()
             result=dialogue.enforce(result,lines)
         tags=dialogue.TAG.findall(result)
         status='Review the draft before replacing your prompt.'
         if tags:
-            status='Check spoken lines before rendering:\n'+'\n'.join(f'{lang} — {words}' for lang,words in tags)
+            label='Check spoken lines before rendering:'
+            if any(line.original_tag for line in lines):
+                label='Tagged dialogue preserved verbatim. Review before rendering:'
+            status=label+'\n'+'\n'.join(f'{lang} — {words}' for lang,words in tags)
         elif dialogue.QUOTES.search(direction) or dialogue.VOICE.search(direction):
             status='No spoken lines detected. Check your draft before applying. For speech, name the speaker and quote their words.'
         return result,status
+
+
+@contextmanager
+def hf_worker(folder,opts):
+    import torch
+    from transformers import AutoProcessor
+    from backend import memory_management
+    processor=AutoProcessor.from_pretrained(str(folder),local_files_only=True,trust_remote_code=False)
+    device=memory_management.get_torch_device()
+    loader=writer_loader(folder,device)
+    net=None
+    try:
+        net=loader.from_pretrained(str(folder),local_files_only=True,
+                trust_remote_code=False,use_safetensors=True,dtype=torch.float16,attn_implementation='sdpa').eval().to(device)
+        def generate(chat,limit):
+            batch=processor.apply_chat_template(chat,tokenize=True,add_generation_prompt=True,
+                return_dict=True,return_tensors='pt',enable_thinking=False).to(device)
+            with torch.inference_mode():
+                greedy=limit==256 or opts['temperature']==0
+                params=dict(do_sample=not greedy,max_new_tokens=limit,repetition_penalty=opts['repetition_penalty'])
+                if not greedy:
+                    params.update({k:opts[k] for k in ('temperature','top_p','top_k','min_p')})
+                with torch.random.fork_rng(devices=[device] if device.type=='cuda' else []):
+                    if opts['seed']>=0:
+                        torch.random.default_generator.manual_seed(opts['seed'])
+                        if device.type=='cuda':
+                            with torch.cuda.device(device):
+                                torch.cuda.manual_seed(opts['seed'])
+                    out=net.generate(**batch,**params)
+            return processor.batch_decode(out[:,batch['input_ids'].shape[-1]:],skip_special_tokens=True)[0].strip()
+
+        yield generate
     finally:
         del net
         memory_management.soft_empty_cache()
@@ -79,7 +115,7 @@ def writer_loader(folder,device):
         import torch
         size=sum(p.stat().st_size for p in folder.glob('*.safetensors'))
         if size>torch.cuda.get_device_properties(device).total_memory:
-            raise ValueError('Writer weights alone exceed GPU capacity. Select a smaller writer. GGUF and CPU offload are unavailable.')
+            raise ValueError('Writer weights alone exceed GPU capacity. Select a smaller writer. For GGUF, register a separate writer using Link-GGUF.cmd.')
     if kind=='qwen3_vl':
         return transformers.Qwen3VLForConditionalGeneration
     for name in ('AutoModelForMultimodalLM','AutoModelForImageTextToText'):

@@ -21,7 +21,7 @@ class TestPreferences(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp,patch.object(p,'CONTEXT',Path(tmp)):
             p.save('FL2VA','Ma scène')
             self.assertEqual(p.read('FL2VA'),'Ma scène')
-            self.assertEqual(p.read('I2VA'),editor.instructions('I2VA'))
+            self.assertEqual(p.read('I2VA'),p.vision_instructions('I2VA'))
             p.save('FL2VA',editor.instructions('FL2VA'))
             self.assertEqual(p.read('FL2VA'),editor.instructions('FL2VA'))
             with self.assertRaises(ValueError): p.save('../bad','test')

@@ -51,6 +51,8 @@ def writers(root):
         for p in children(folder):
             if not p.name.startswith('.') and (p/'config.json').is_file():
                 result.setdefault(p.name,p)
+    from .gguf_writer import discover
+    result.update(discover(folders))
     return result
 
 
@@ -62,7 +64,7 @@ def location(i,selected=None,*,strict=False):
     if i==7:
         available=writers(root)
         if chosen and selected in available:
-            return str(available[selected])
+            return str(available[selected].parent if available[selected].is_file() else available[selected])
         if chosen and strict:
             raise ValueError('Writer unavailable. Refresh model lists.')
         if available:

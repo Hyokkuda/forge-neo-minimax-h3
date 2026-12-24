@@ -15,8 +15,8 @@ OPTIONS=[
  ('interval',1,'Update every N sampling passes',1,8),
  ('frames',12,'Maximum frames per loop (1 for a still)',1,48),
  ('fps',6,'Preview playback FPS only',1,24),
- ('size',320,'Preview longest side in pixels',128,512),
- ('quality',75,'Preview WebP quality',30,95)]
+ ('size',512,'Preview longest side in pixels (Tiny detail up to 512)',128,768),
+ ('quality',88,'Preview WebP quality',30,95)]
 
 
 def decoders(models):
@@ -43,7 +43,7 @@ def encode(frames,size,fps,quality):
     for frame in frames:
         pic=Image.fromarray(frame)
         scale=size/max(pic.size)
-        pics.append(pic.resize(tuple(max(1,round(x*scale)) for x in pic.size),Image.Resampling.BILINEAR))
+        pics.append(pic.resize(tuple(max(1,round(x*scale)) for x in pic.size),Image.Resampling.LANCZOS))
     buf=io.BytesIO()
     pics[0].save(buf,format='WEBP',save_all=True,append_images=pics[1:],duration=round(1000/fps),
                  loop=0,quality=quality,method=2)
@@ -60,7 +60,7 @@ def is_temporal(state):
     return '7.conv.weight' in state and '13.conv.weight' in state
 
 
-def tiny(samples,path,cache):
+def tiny(samples,path,cache,size=512):
     import torch
     from safetensors.torch import load_file
     from forge_h3.native import taeh3
@@ -82,7 +82,7 @@ def tiny(samples,path,cache):
         model,temporal=cache
         x=torch.from_numpy(samples)
         h,w=x.shape[-2:]
-        scale=min(1.,12/max(h,w))
+        scale=min(1.,min(32,max(8,round(size/16)))/max(h,w))
         x=torch.nn.functional.interpolate(x,size=(max(1,round(h*scale)),max(1,round(w*scale))),mode='area')
         if temporal:
             # The H3 decoder needs 5k+2 tokens. Bound CPU activation memory.
@@ -132,6 +132,7 @@ class Motion:
         self.failed=False
         with _lock:
             _current=self
+        print(f'[H3 preview] {TINY if self.use_tiny else "Fast RGB"} • {self.size}px • {self.frames} frames')
 
     def close(self):
         global _current
@@ -171,7 +172,7 @@ class Motion:
             if self.use_tiny:
                 try:
                     if not self.path: raise ValueError('No local H3 tiny decoder found')
-                    frames=tiny(samples,self.path,self.cache)
+                    frames=tiny(samples,self.path,self.cache,self.size)
                     mode='Tiny H3'
                 except Exception as exc:
                     print('[H3 preview] Tiny unavailable, using RGB:',exc)
